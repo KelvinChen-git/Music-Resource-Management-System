@@ -1,0 +1,21 @@
+id,stage,criterion,status,evidence,notes
+1,handoff,确认两份交接报告与源码 SHA 和负责人,passed,MUS-069.md; MUS-069.json,B isolated development
+2,handoff,创建独立槽并核对数据库 V001 V002,passed,MUS-069.md; MUS-069.json,B isolated development
+3,069,Java Node Python 及原有回归,passed,MUS-069.md; MUS-069.json,B isolated development
+4,069,真实上传及审核后绑定实际 musicId 与文件,passed,MUS-069.md; MUS-069.json,B isolated development
+5,069,证明清单与新索引建库和真实 loader,passed,MUS-069.md; MUS-069.json,B isolated development
+6,069,真实 segment 与 whole_track 经 Java 调用,passed,MUS-069.md; MUS-069.json,B isolated development
+7,069,浏览器真实登录定位试听与终点,passed,MUS-069.md; MUS-069.json,B isolated development
+8,069,媒体 Range 和撤权拒绝及账号切换,passed,MUS-069.md; MUS-069.json,B isolated development
+9,069,候选过滤空集错误字段及版本不符,passed,MUS-069.md; MUS-069.json,B isolated development
+10,baseline,记录合成与真实的规模和模型版本,not_run,,
+11,baseline,固定负载运行三轮并汇报实际成功吞吐,not_run,,
+12,baseline,分阶段计时和准入拒绝原因,not_run,,
+13,optimize,原实现与候选 ID 排序片段和时间一致,not_run,,
+14,optimize,验证瓶颈及性能或保留旧方案的原因,not_run,,
+15,recovery,中断和重试无重复绑定,not_run,,
+16,recovery,候选失败不激活及旧版回滚,not_run,,
+17,deploy,自动测试与可复现部署,not_run,,
+18,deploy,受控 Linux 或授权云部署与清理,not_run,,
+19,optional,可选参考曲音频输入与权限,not_run,,
+20,delivery,交付源码 SHA 验证报告及远端状态,not_run,,

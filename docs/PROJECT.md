@@ -6,7 +6,7 @@
 
 示例：“找节奏明显、适合赛车集锦的器乐”，或“找与这段参考音频氛围接近的曲目”。音乐语义相似与“同一录音识别”不同；首版不承担翻唱识别或版权判定。
 
-历史初始基线是 2026-10-19 的 `b81f57c79e1cefb96c2055df4ae438aa24fb475c`，当时只有 Java / Vue 管理系统。此后已实现 Python 离线研究检索；2026-11-14 UTC 的 MUS-067-CP1 又增量接入在线文字查询和片段试听。B 在 MUS-067 先用合成媒体/向量验证 Java/Vue 闭环，MUS-068 又在独立云端以固定 CLAP A 和两首真实音乐生成74片段，验证生产索引与内部HTTP。Java/Vue实模整链路与正式语义质量尚未由 B 验收。当前负责人 B，A 暂停，唯一现行状态见 B 固定 feed 对应 STATUS；证据见 [MUS-067](verification/MUS-067.md)。
+历史初始基线是 2026-10-19 的 `b81f57c79e1cefb96c2055df4ae438aa24fb475c`，当时只有 Java / Vue 管理系统。此后已实现 Python 离线研究检索；2026-11-14 UTC 的 MUS-067-CP1 又增量接入在线文字查询和片段试听。B 在 MUS-067 先用合成媒体/向量验证 Java/Vue 闭环，MUS-068 又在独立云端以固定 CLAP A 和两首真实音乐生成74片段，验证生产索引与内部HTTP。[MUS-069](verification/MUS-069.md) 已由 B 验证真实 Java/Vue 片段试听、审核与撤权；正式语义质量待验。当前负责人 B，A 暂停，唯一现行状态见 B 固定 feed 对应 STATUS；证据见 [MUS-067](verification/MUS-067.md)。
 
 ## 2. 第一轮成功标准
 
@@ -36,7 +36,7 @@
 | D-001 | 本文采用的开发基线 | 保留 Java / Spring Boot + MySQL + Vue，新增 Python 音频检索边界；避免重写已有管理系统 |
 | D-002 | 本文采用的开发基线 | Java 是面向浏览器和权限的唯一入口；Python 内部服务不直接暴露给浏览器 |
 | D-003 | 本文采用的开发基线 | 先小语料精确搜索；是否引入 ANN / 独立向量数据库由测量决定 |
-| D-004 | 离线及B真实Python worker已验证；整链路/质量待验 | 保留冻结 CLAP A / identity / fulltext256；068独立云端2首/74片段/HTTP通过，不外推Java/Vue实模验收、研究质量或适配收益 |
+| D-004 | 离线、B 实模 worker 与两曲整链路已验证；质量待验 | 保留冻结 CLAP A / identity / fulltext256；068、069 独立云端 2 首/74 片段/HTTP/Java/Vue 通过，不外推研究质量或适配收益 |
 | D-005 | 离线 recipe、E41/E42 子集 | 在线索引记录有效毫秒时间、内容指纹及模型版本；068以两首真实EOF解码验证10秒/5秒含尾窗与右补零，并与冻结reader逐样本一致。Java/Vue真实试听边界仍待069验收 |
 | D-006 | 本文采用的开发基线 | 旧 `/music-resources` 保持兼容；新增 `/discovery`；统一 JSON envelope |
 | D-007 | E41 已实现且合成真库验证 | discovery 只返回 approved / 未删除 / 完成上传的资源，搜索前后和取媒体时重验账号与可见性；owner/admin 的 pending/rejected 同样排除，旧管理媒体权限保留 |

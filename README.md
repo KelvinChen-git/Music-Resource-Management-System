@@ -1,8 +1,8 @@
 # SONORA · Music Discovery Platform
 
-**当前状态（2026-11-18 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。当前任务分支 `codex/MUS-068-real-discovery-index`，以 `collab/account-b/handoff.json` 的 source_sha 为准。MUS-067 已接通 Java/Vue 文字检索和片段试听的合成闭环；**MUS-068 又完成真实音频索引导出、冻结 CLAP A 的独立云端实跑和 Python worker 验证**。真实模型的 Java/Vue 整链路和正式语义质量仍待验收，用户决定最终合并。
+**当前状态（2026-12-26 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。分支 `codex/MUS-069-real-discovery-e2e`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。两首只证明集成，负载与语义质量另验；用户决定最终合并。
 
-## 当前 B 云端检查点：真实 CLAP / 音频索引（MUS-068）
+## 前一 B 云端检查点：真实 CLAP / 音频索引（MUS-068）
 
 新增 MP3 实际 EOF → 单声道/48kHz/soxr_hq → 确定的10秒/5秒窗口与尾段补零 → 固定 CLAP A CPU FP32 → 512维片段及整曲精确索引。生产索引绑定内容、来源证明、预处理、模型/cache、源码和有效时间；worker 在启动时拒绝不完整或不一致的证明，生产构建/运行不会联网下载或回退合成向量。
 
@@ -25,7 +25,7 @@
 .local/b/mus068/venv/bin/python scripts/prepare_discovery_assets.py --slot b --verify-only --output .local/b/mus068/assets
 ```
 
-资产计划固定权重/cache/两曲内容 pins；运行时不调用准备工具。通用准备工具已通过8项假HTTP/文件保护测试及本轮真实资产只读校验，未为测试重新下载整包；本轮实际首次获取收据单列保留。Java public API 与 Sonora 布局保持 E41；下一步 MUS-069 在新的 B 隔离环境做真实资源 ID/上传审核/Java gateway/Vue 试听整链路。
+资产计划固定权重/cache/两曲内容 pins；运行时不调用准备工具。通用准备工具已通过8项假HTTP/文件保护测试及本轮真实资产只读校验，未为测试重新下载整包；本轮实际首次获取收据单列保留。Java public API 与 Sonora 布局保持 E41；随后 MUS-069 在新的 B 隔离环境完成真实资源 ID/上传审核/Java gateway/Vue 试听整链路。
 
 ## MUS-067 的文字检索与试听记录（历史合成闭环）
 

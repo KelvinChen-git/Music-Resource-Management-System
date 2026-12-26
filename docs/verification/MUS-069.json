@@ -1,0 +1,511 @@
+{
+  "task": "MUS-069",
+  "owner": "b",
+  "branch": "codex/MUS-069-real-discovery-e2e",
+  "base": "659a46953a93c83e966d2e8e1e4e36dd48379046",
+  "ack_peer_feed_sha": "45b366229170f3af00456ba96fbada5946e5f61e",
+  "previous_b_feed": "d60802c523de16d97454f3c1f11293c6692a2bab",
+  "model_execution": {
+    "source": "593463d8ff0b97fa6ce026c985508cd0423ec7d3",
+    "runs": [
+      {
+        "stage": "build",
+        "exit": 0,
+        "seconds": 75.23473052200006
+      },
+      {
+        "stage": "runtime",
+        "exit": 0,
+        "seconds": 33.654762459999915
+      }
+    ]
+  },
+  "host": {
+    "os": "Debian 13 x86_64",
+    "cpu": "AMD EPYC 9V74",
+    "logical_visible": 9,
+    "memory_visible_GiB": 9.7,
+    "java": "Corretto 17.0.21.1+2",
+    "mysql": "8.0.46",
+    "node": "22.23.3",
+    "npm": "11.21.3",
+    "chromium": "140.0.7339.16",
+    "playwright_core": "1.55.0",
+    "omp": 2,
+    "mkl": 2,
+    "openblas": 1
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "packages": {
+      "numpy": "1.26.4",
+      "soundfile": "0.13.1",
+      "librosa": "0.11.0",
+      "soxr": "1.1.0",
+      "torch": "2.6.0+cpu",
+      "torchaudio": "2.6.0+cpu",
+      "torchvision": "0.21.0+cpu",
+      "transformers": "4.51.3",
+      "laion-clap": "1.1.7"
+    },
+    "working_tree_dirty": false
+  },
+  "tests_passed": {
+    "java": 345,
+    "node": 89,
+    "python_regression": 64,
+    "python_binding": 5
+  },
+  "corpus": "real development, two recordings by Kevin MacLeod, CC BY 4.0, MUS-068-assets.json",
+  "migration_versions": [
+    1,
+    2
+  ],
+  "after_upload_interrupt": {
+    "uploads": 1,
+    "resources": 0
+  },
+  "after_resume_and_replay": {
+    "uploads": 2,
+    "approved": 2
+  },
+  "bindings": [
+    {
+      "track_id": "1",
+      "content_bytes": 3068475,
+      "duration_ms": 153312,
+      "content_sha256": "25a18be2e8b47ee75c336d9e27ac709bf71f0409806d696ab49ea2bddc113d80",
+      "source_sample_rate_hz": 44100,
+      "decoded_samples": 7359008,
+      "pcm_sha256": "96751f6076b0144416569fba1abd47b63f6d34c98c16dec565a270d98f93129a",
+      "segments": 30
+    },
+    {
+      "track_id": "2",
+      "content_bytes": 8987716,
+      "duration_ms": 224640,
+      "content_sha256": "f2fb95ce220ba962687715fef807d9215317388e804c84a09fb4eae7997d65fa",
+      "source_sample_rate_hz": 48000,
+      "decoded_samples": 10782720,
+      "pcm_sha256": "c4f69ce758d9f6877af89706df6375d78711e335997fc12b1b0e6abdd91ac52b",
+      "segments": 44
+    }
+  ],
+  "index": {
+    "status": "built_real_audio_index",
+    "engine_kind": "clap_identity",
+    "index_version": "mus069-real-01",
+    "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1",
+    "tracks": 2,
+    "segments": 74,
+    "manifest_sha256": "e0ff37ada18f6ecea72d0909055fe3fecf34a35e0552281498c607f49a57a60f",
+    "feature_sha256": "b435475058b8dc1c2090ff3c4e443c65362565dedb8e1e7695033d2a3fbda666",
+    "build_proof_sha256": "ec62b668da54c2f563dca69c7405e8c80236f1f0b2e107bbe7ad7b90b379bc32",
+    "elapsed_ms": 72513.26006700004
+  },
+  "model": {
+    "checkpoint_revision": "b3708341862f581175dba5c356a4ebf74a9b6651",
+    "checkpoint_sha256": "fae3e9c087f2909c28a09dc31c8dfcdacbc42ba44c70e972b58c1bd1caf6dedd",
+    "roberta_revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+    "preprocessing_version": "discovery-soundfile-eof-soxr_hq-mono48k-zero10s-hop5s-v1",
+    "catalog_sha256": "cc13d31d7e11a799325059ddae451148da6f5de71c52a8498608f13a2505f5f1"
+  },
+  "runtime_assertions": 63,
+  "worker_queries": [
+    {
+      "query_number": 0,
+      "mode": "segment",
+      "track_order": [
+        "1",
+        "2"
+      ],
+      "timings_ms": {
+        "query_encoding": 623.6761390000538,
+        "retrieval": 0.4798339999751988
+      },
+      "quality_label": null
+    },
+    {
+      "query_number": 0,
+      "mode": "whole_track",
+      "track_order": [
+        "1",
+        "2"
+      ],
+      "timings_ms": {
+        "query_encoding": 596.3587600000437,
+        "retrieval": 0.2845139999863022
+      },
+      "quality_label": null
+    },
+    {
+      "query_number": 1,
+      "mode": "segment",
+      "track_order": [
+        "2",
+        "1"
+      ],
+      "timings_ms": {
+        "query_encoding": 760.3195610000739,
+        "retrieval": 0.2741779999269056
+      },
+      "quality_label": null
+    },
+    {
+      "query_number": 1,
+      "mode": "whole_track",
+      "track_order": [
+        "2",
+        "1"
+      ],
+      "timings_ms": {
+        "query_encoding": 586.128140000028,
+        "retrieval": 0.2716239999926984
+      },
+      "quality_label": null
+    },
+    {
+      "query_number": 2,
+      "mode": "segment",
+      "track_order": [
+        "1",
+        "2"
+      ],
+      "timings_ms": {
+        "query_encoding": 612.1502790000477,
+        "retrieval": 0.3375630000164165
+      },
+      "quality_label": null
+    },
+    {
+      "query_number": 2,
+      "mode": "whole_track",
+      "track_order": [
+        "1",
+        "2"
+      ],
+      "timings_ms": {
+        "query_encoding": 610.0916590000907,
+        "retrieval": 0.2795770000147968
+      },
+      "quality_label": null
+    }
+  ],
+  "worker_stopped": true,
+  "probe": [
+    {
+      "mode": "segment",
+      "tracks": 2,
+      "range_206": true
+    },
+    {
+      "mode": "whole_track",
+      "tracks": 2,
+      "range_206": true
+    }
+  ],
+  "java_http": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "anonymous 401",
+        "passed": true
+      },
+      {
+        "name": "duplicate key 400",
+        "passed": true
+      },
+      {
+        "name": "unknown field 400",
+        "passed": true
+      },
+      {
+        "name": "oversized 413",
+        "passed": true
+      },
+      {
+        "name": "over 256 tokens 400",
+        "passed": true
+      },
+      {
+        "name": "segment real approved tracks, identity, metadata, intervals",
+        "passed": true
+      },
+      {
+        "name": "whole_track real approved tracks, identity, metadata, intervals",
+        "passed": true
+      },
+      {
+        "name": "Range matches uploaded bytes and is private",
+        "passed": true
+      },
+      {
+        "name": "anonymous preview",
+        "passed": true
+      },
+      {
+        "name": "stale SHA",
+        "passed": true
+      },
+      {
+        "name": "category filter",
+        "passed": true
+      },
+      {
+        "name": "all filter",
+        "passed": true
+      },
+      {
+        "name": "any filter",
+        "passed": true
+      },
+      {
+        "name": "empty filter",
+        "passed": true
+      },
+      {
+        "name": "locked search and media",
+        "passed": true
+      },
+      {
+        "name": "pending hidden from owner",
+        "passed": true
+      },
+      {
+        "name": "pending hidden from reader",
+        "passed": true
+      },
+      {
+        "name": "pending hidden from admin",
+        "passed": true
+      },
+      {
+        "name": "deleted hidden from owner",
+        "passed": true
+      },
+      {
+        "name": "deleted hidden from reader",
+        "passed": true
+      },
+      {
+        "name": "deleted hidden from admin",
+        "passed": true
+      },
+      {
+        "name": "withdrawn upload hidden from owner",
+        "passed": true
+      },
+      {
+        "name": "withdrawn upload hidden from reader",
+        "passed": true
+      },
+      {
+        "name": "withdrawn upload hidden from admin",
+        "passed": true
+      },
+      {
+        "name": "rejected hidden from owner",
+        "passed": true
+      },
+      {
+        "name": "rejected hidden from reader",
+        "passed": true
+      },
+      {
+        "name": "rejected hidden from admin",
+        "passed": true
+      },
+      {
+        "name": "restored search and media",
+        "passed": true
+      }
+    ],
+    "successful_mode_samples_ms": [
+      {
+        "mode": "segment",
+        "client_ms": 1004.0751540000201,
+        "query_encoding": 856.3324829999601,
+        "total": 942.308898,
+        "retrieval": 0.37739100002909254
+      },
+      {
+        "mode": "whole_track",
+        "client_ms": 1143.9290650000657,
+        "query_encoding": 1027.668149000192,
+        "total": 1118.673831,
+        "retrieval": 0.33495899992885825
+      }
+    ],
+    "scope": "real Java MySQL CLAP, not load or quality evaluation",
+    "index_version": "mus069-real-01",
+    "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1"
+  },
+  "browser": {
+    "passed": true,
+    "checks": [
+      {
+        "label": "Sonora library",
+        "passed": true
+      },
+      {
+        "label": "segment real titles and no fixture badge",
+        "passed": true
+      },
+      {
+        "label": "real seek and exclusive playback 0",
+        "passed": true
+      },
+      {
+        "label": "pause",
+        "passed": true
+      },
+      {
+        "label": "resume fetched fresh media",
+        "passed": true
+      },
+      {
+        "label": "real seek and exclusive playback 1",
+        "passed": true
+      },
+      {
+        "label": "clip stops near indexed end and releases bytes",
+        "passed": true
+      },
+      {
+        "label": "390px viewport",
+        "passed": true
+      },
+      {
+        "label": "real seek and exclusive playback 0",
+        "passed": true
+      },
+      {
+        "label": "resume reauthorized and denied",
+        "passed": true
+      },
+      {
+        "label": "real seek and exclusive playback 0",
+        "passed": true
+      },
+      {
+        "label": "logout clears playback, results and token",
+        "passed": true
+      },
+      {
+        "label": "new account has no old results",
+        "passed": true
+      },
+      {
+        "label": "whole_track real titles and no fixture badge",
+        "passed": true
+      },
+      {
+        "label": "authenticated discovery with no token in URL",
+        "passed": true
+      },
+      {
+        "label": "no page errors",
+        "passed": true
+      }
+    ],
+    "network": [
+      {
+        "path": "/api/discovery/search",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/tracks/1/media",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/tracks/1/media",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/tracks/2/media",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/tracks/1/media",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/tracks/1/media",
+        "status": 404,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/tracks/1/media",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      },
+      {
+        "path": "/api/discovery/search",
+        "status": 200,
+        "bearer": true,
+        "safe": true
+      }
+    ],
+    "errors": []
+  },
+  "faults": {
+    "status": "passed",
+    "checks": [
+      "index_version actual worker rejection propagated",
+      "model_version actual worker rejection propagated",
+      "admin revoked after real ranking, before Java second read",
+      "actual approval restores both results",
+      "disconnected gateway returns 503"
+    ]
+  },
+  "load_test": false,
+  "semantic_quality_evaluation": false,
+  "human_evaluation": false,
+  "training": false,
+  "private_evidence_sha256": {
+    "db-setup-02.log": "b5733658d8769f879572a39940502bc97d8dfda10fbba60d6cf585db2581278d",
+    "maven-01.log": "99b2f71d6dd2b261ed8101fa3187a1f5f34fc1b31ac38c54bd5abd78afe0a48f",
+    "maven-02.log": "68f7c779dafc06e0fc184956a41201069a044aaf914791ba98e3e8c463c9a699",
+    "maven-03.log": "e1bde3c4c248edfa72e40589ccccca9035addad43ab107f4019c3d5427adcc1a",
+    "web-ci.log": "ca48b1d5b27eba634e32f0920e7a3538c061e855055c2d3aa9fe9ae103f3a575",
+    "web-tests.log": "0c54b4ca49e200f612f95148da7780a38cf1d37a9297ec8b8b8826501a583ccb",
+    "web-build.log": "19caf476ec9053a4a82f9f82f43556c7f10e5d60cc3b91b34d68b66a8ebc8789",
+    "python-0.log": "b7fc0b8b3e6dffc09dc2a4517691e320ec0884aa75bc95a1f0231afd40477c07",
+    "python-1.log": "539e2cfc7d6180f6cd7d17827f53b9ca0682b3c14a5ea8bf17ac01eaafcb7303",
+    "python-2.log": "8f0b4fc21f530ff0aaa7bb9ff59b8fd8180654a7da6db888f814e7b5f9a6d246",
+    "python-3.log": "4236d284adc53ba4f2b6f7fa915e7d3bccf671b2990bfa6f74769274b6c8b92e",
+    "python-4.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "import-01.log": "5649c85892164ed914013989197098c600c2be4566b9ffe87868157c499e6e78",
+    "import-01/2-import.log": "694e8bb19f8de30aa71249aa6e0f62d0fdea117d809bfd0302349835b78f7e53",
+    "model-run.json": "22e5b12f86daf37ee15f9edd1bd8b1ad86f4158ac269217032f1b87362d92ca1",
+    "index-01/result.json": "fb3b4345d3999562dc92263e93808fb6b34e20f32060d748b4ee6ee8bcbcc54b",
+    "runtime-01/result.json": "3b993d93949b7d0ea7c0cb1416dbe93f47ecc1050ae0073fa2ce5203dc399910",
+    "live-01.log": "2fd02b9152e8309005066d0f4d8473b2623d46a9b41c481a58a13c20f951e8ea",
+    "live-02/probe.log": "f5006dc6761e2efb9e3be01534502b0550a282065dd266024e3549743d3ddbf4",
+    "live-02/smoke/smoke.json": "69325034dd5e521b0bd7b86c8ca10a89933c15b084533268f2913909d8cb6a94",
+    "live-02.log": "8e7fa71c785e030ee95a797c4ce650cb4eeb628eed734502806cee9893c1ddc6",
+    "live-03/browser/browser.json": "14f93f165d649be91dd32ee00890d1eded1f831c866a2b6a63471fab00c48b2b",
+    "live-03/browser/mobile.png": "cf3645ec699eebdfa68fddf1fab92acebe1b61d149b070535c655e8bd1652f6b",
+    "live-03/browser/desktop.png": "025ed0e0e932ca44795f53238c6e1899f5939c83b77afe0449f1d6f7ae21ddf3",
+    "fault-01/faults/faults.json": "31d9856f0c18429b79da34ff00565dfaa05ca9577d5eb03c6c726b2c365495f6"
+  },
+  "artifacts_sha256": {
+    "music/target/music-0.0.1-SNAPSHOT.jar": "d98276390f6cb9fdd8039ed27312319097461f3a77a89c45a27316f54ce8cc98",
+    "web/dist/index.html": "9cdeaee4a9d1f0b1681f771302b60b186ad6e69b1903da2ddec3ea0773632a08",
+    "scripts/discovery_real_smoke.py": "d74c1603b5693d9ce75442328b9f0cf1daee7554ad8cfea35abd598ad34eb112",
+    "scripts/discovery_real_browser.cjs": "0a7654af965c6440f93faabe50b28ad08cddc49460cbbd9370c58c0944325013",
+    "scripts/discovery_real_faults.py": "9f479ff90da23123ea6004a6a6dbd909a1543fc327252c8f9a94d5056f1d6254"
+  }
+}
