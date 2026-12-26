@@ -1,8 +1,11 @@
 # 项目状态与交接
 
-最后更新：2026-11-18（America/Chicago）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 暂停开发和台账写入；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
+最后更新：2026-12-26（America/Chicago）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 暂停开发和台账写入；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
 
 ## 当前 B 检查点与交付
+
+- **MUS-069 / B / in_progress**：codex/MUS-069-real-discovery-e2e，base 659a46953a93c83e966d2e8e1e4e36dd48379046，ack A 45b366229170f3af00456ba96fbada5946e5f61e，前 B d60802c523de16d97454f3c1f11293c6692a2bab。B 独占本阶段真实导入、验证脚本和测试、Maven 本地启动助手、必要的检索边界修复、验证报告、唯一台账及 B latest。验收为隔离 B 空库 V001/V002、真实账号上传及管理员审核、唯一 ID 与内容证明、实模索引、两种 Java 搜索、浏览器定位试听与撤权，失败重试不重复。E41/E42 不变；不改主设计/模型/锁/schema/旧报告，不训练或自动合并。
+
 
 - **MUS-068 / B / review：** 网页云端独立clone/slot B，branch codex/MUS-068-real-discovery-index，base85537787606a138f0747cc8f776637c43745e0b7。先发布契约6539631/feed462c147，再发布实现173763ca3da0f9b9ab84e95893b2189f27c52a45/feedde5feb6；干净173763c首次真实构建与运行通过。ack A feed45b366229170f3af00456ba96fbada5946e5f61e，检查点双方同步未重新移交。详见[报告](verification/MUS-068.md)/[聚合证据](verification/MUS-068.json)/[资产pins](verification/MUS-068-assets.json)。
 - **068实际完成：** 真实MP3实际EOF/48k-soxr_hq/10s-5s/补零 → 固定A CPU FP32/identity → 512维精确索引；绑定内容/来源/模型/cache/源码/有效边界，验证后最后激活manifest；完整token实际ID/非pad检查、版本/内容/可见允许集合过滤。新增显式下载/只读资产命令，运行服务不下载。Java/Vue/schema/旧研究代码/锁/A feed和派发未改；没有读取Mac/A私有运行目录。
@@ -22,7 +25,7 @@
 |---|---|---|
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
-| MUS-069 真实资源ID与Java/Vue整链路 | todo / B | 基于068源码/资产，先建隔离Java/MySQL/Vue、绑定真实上传/审核ID并重建新版本索引，再实测鉴权检索/试听/撤回；不改主设计或训练 |
+| MUS-069 真实资源ID与Java/Vue整链路 | in_progress / B | 基于068源码/资产，先建隔离Java/MySQL/Vue、绑定真实上传/审核ID并重建新版本索引，再实测鉴权检索/试听/撤回；不改主设计或训练 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
 ## 移交前历史（以下状态不覆盖上方现行 B 结果）

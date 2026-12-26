@@ -5,6 +5,7 @@ No pom/lock changes, no TLS bypass, no persistent proxy endpoints or credentials
 """
 import argparse
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -46,9 +47,14 @@ def main():
             if certificate and Path(certificate).is_file():
                 trust = temporary / 'cacerts'
                 shutil.copyfile(home / 'lib/security/cacerts', trust); trust.chmod(0o600)
-                subprocess.run([str(home / 'bin/keytool'), '-importcert', '-noprompt', '-alias', 'platform-egress-proxy',
-                                '-file', certificate, '-keystore', str(trust), '-storepass', 'changeit'],
-                               check=True, capture_output=True, text=True)
+                # keytool imports only the first certificate of a PEM bundle.
+                bundle = Path(certificate).read_bytes()
+                blocks = re.findall(rb'-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----',
+                                    bundle, re.DOTALL)
+                for i, block in enumerate(blocks or [bundle]):
+                    subprocess.run([str(home / 'bin/keytool'), '-importcert', '-noprompt',
+                                    '-alias', f'platform-egress-proxy-{i}', '-keystore', str(trust),
+                                    '-storepass', 'changeit'], input=block, check=True, capture_output=True)
                 env['MAVEN_OPTS'] = env.get('MAVEN_OPTS', '') + ' -Djavax.net.ssl.trustStore=' + str(trust) + ' -Djavax.net.ssl.trustStorePassword=changeit'
         command = ['sh', str(ROOT / 'music/mvnw'), '-f', str(ROOT / 'music/pom.xml'),
                    '-Dmaven.repo.local=' + str(state / 'repository'), *options, *extra]
