@@ -4,7 +4,8 @@
 
 ## 当前 B 检查点与交付
 
-- **MUS-071 / B / CP3 in_progress**：codex/MUS-071-encoding-cache，base 405f9777e5ecc89067d315f3db3dd38b5de37b07，前 B feed 73f8098baa6050c1d227a1556fd30a1f6fca7d0b，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP3 占用 discovery_index、discovery_server、scripts/test_discovery_build.py、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP3*。验证可选的去尾部 padding：冻结 200 条描述及边界，保持完整 token、屏蔽位核验和超长拒绝；FP32 向量逐分量、余弦差与分数绝对误差均 ≤1e-5，双模式歌曲与片段 ID、顺序、边界零差异。比较无缓存首查，记录失败，不改浏览器 API、模型权重、依赖、数据库或 UI。
+- **MUS-071 / B / CP3 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 405f9777e5ecc89067d315f3db3dd38b5de37b07，前 B feed 73f8098baa6050c1d227a1556fd30a1f6fca7d0b，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP3 实施范围：discovery_index、discovery_server、scripts/test_discovery_build.py、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP3*。验证可选的去尾部 padding：冻结 200 条描述及边界，保持完整 token、屏蔽位核验和超长拒绝；FP32 向量逐分量、余弦差与分数绝对误差均 ≤1e-5，双模式歌曲与片段 ID、顺序、边界零差异。比较无缓存首查，记录失败，不改浏览器 API、模型权重、依赖、数据库或 UI。
+- **071 CP3 实测：** [报告与命令](verification/MUS-071-CP3.md) / [汇总](verification/MUS-071-CP3.json) / [配对](verification/MUS-071-CP3.csv) / [k6](verification/MUS-071-CP3-load.csv)。实现及建库 15815c6，配对 009408b，负载 b16202e。两首开发录音、74 个片段，缓存及等待关闭。200 条短描述配对 Java p95 449.451 → 101.008 ms；含边界和中文共 207 对，排名和片段区间一致。同机 k6 2 RPS 各 60s，固定长度成功 107/121（14 次 busy）、去填充 121/121，成功 p95 571 → 115 ms。仅限本轮短输入，不代表正式容量。可选 --trim-text-padding 默认关闭。回读后释放实施文件，B 保留唯一台账；下一步多语言长输入、近分稳定性及 070 扩库长测。
 
 - **MUS-071 / B / CP2 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base cd3370d204f0e58af88471a41a1237c1f23f3129，前 B feed c30001b6aed5fa9f9999f69681bcf4aeb3048113，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 实施范围：discovery_server、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP2*。冻结 200 条工程描述，实模对照首次、预热和混合请求；在不增加编码并发、不改变默认行为的前提下评估最多一个限时等待者，核验满员、超时、释放及相同输入结果。浏览器 API、模型、数据库、依赖、UI 不变。
 - **071 CP2 实测：** [报告与失败](verification/MUS-071-CP2.md) / [汇总](verification/MUS-071-CP2.json) / [逐次计时](verification/MUS-071-CP2.csv) / [重叠](verification/MUS-071-CP2-overlap.json)。e1298fa 重新上传审核绑定及建库，驱动 5dcfe74，重叠证据 765cfeb。真实两曲、74 片段，同机 k6 1 RPS、200 条工程描述，324/324 成功，首次组 182/182、p95 574 ms；混合两组 61 对结果一致。独立重叠实验后到请求：立即拒绝成功 0/12，等待上限 500 ms 成功 11/12，成功 p95 545.506 ms。仍未达 300 ms，等待位和文本缓存默认关闭。下一步隔离测量首次文本编码开销，补 070 扩库及长测。发布回读后释放 CP2 实施文件，B 保留唯一台账。
@@ -40,7 +41,7 @@
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
 | MUS-069 真实资源ID与Java/Vue整链路 | review / B | 真实上传审核、ID 绑定、双模式、试听和权限撤回通过，详见上方 069 |
-| MUS-071 文本编码与并发性能 | in_progress / B | CP2 已完成混合负载与受控重叠验证；下一步优化首查编码，保持可选项默认关闭 |
+| MUS-071 文本编码与并发性能 | in_progress / B | CP3 已验证去填充首查编码；继续多语言与大库验证，保持可选项默认关闭 |
 | MUS-070 规模与性能基线 | in_progress / B | CP2 已测低档、记录阶段耗时及真实 busy；仍缺扩库和独立压力机三轮基线 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
