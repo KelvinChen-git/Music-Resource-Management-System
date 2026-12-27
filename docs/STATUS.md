@@ -4,7 +4,8 @@
 
 ## 当前 B 检查点与交付
 
-- **MUS-071 / B / CP2 in_progress**：codex/MUS-071-encoding-cache，base cd3370d204f0e58af88471a41a1237c1f23f3129，前 B feed c30001b6aed5fa9f9999f69681bcf4aeb3048113，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 仅占用 discovery_server、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP2*。冻结 200 条工程描述，实模对照首次、预热和混合请求；在不增加编码并发、不改变默认行为的前提下评估最多一个限时等待者，核验满员、超时、释放及相同输入结果。浏览器 API、模型、数据库、依赖、UI 不变。
+- **MUS-071 / B / CP2 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base cd3370d204f0e58af88471a41a1237c1f23f3129，前 B feed c30001b6aed5fa9f9999f69681bcf4aeb3048113，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 实施范围：discovery_server、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP2*。冻结 200 条工程描述，实模对照首次、预热和混合请求；在不增加编码并发、不改变默认行为的前提下评估最多一个限时等待者，核验满员、超时、释放及相同输入结果。浏览器 API、模型、数据库、依赖、UI 不变。
+- **071 CP2 实测：** [报告与失败](verification/MUS-071-CP2.md) / [汇总](verification/MUS-071-CP2.json) / [逐次计时](verification/MUS-071-CP2.csv) / [重叠](verification/MUS-071-CP2-overlap.json)。e1298fa 重新上传审核绑定及建库，驱动 5dcfe74，重叠证据 765cfeb。真实两曲、74 片段，同机 k6 1 RPS、200 条工程描述，324/324 成功，首次组 182/182、p95 574 ms；混合两组 61 对结果一致。独立重叠实验后到请求：立即拒绝成功 0/12，等待上限 500 ms 成功 11/12，成功 p95 545.506 ms。仍未达 300 ms，等待位和文本缓存默认关闭。下一步隔离测量首次文本编码开销，补 070 扩库及长测。发布回读后释放 CP2 实施文件，B 保留唯一台账。
 
 - **MUS-071 / B / CP1 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base d5c039f1a4c1fea49b203a82cf7d6e5d9504cbb4，前 B c294abd0d3347dafce210c878c0fc460bbbb50ba，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP1 范围为 Python discovery_server、discovery_build 的源码摘要列表、编码缓存与测试、bench/discovery、B 独立环境恢复工具、CONTRACTS、README、STATUS、B latest 和 verification/MUS-071*。从 070 CP2 追踪结果验证可选的有界文本向量复用。验收：版本隔离、无原文/结果缓存、失效淘汰、错误不入缓存，真实冷热对照、排序一致、命中后权限及撤权验证。070 真实扩库及独立长测仍待执行；不默认启用，无算法/浏览器 API/模型/依赖或 schema 变更。
 - **071 CP1 实测：** [复现与证据限制](verification/MUS-071.md) / [JSON](verification/MUS-071.json) / [CSV](verification/MUS-071.csv)。干净 9d0159a 重建 mus071-real-01，驱动 050921b。Java 345、Python 53、真实接口检查 28 通过；2 首 / 74 窗口，8 次未命中和 16 次命中结果完全一致；撤权后命中不返回拒审资源，旧地址 404，复审后 Range 206。同机 1 RPS、片段模式、8 条循环描述、每组 3×20s，关闭成功 53/63（10 次 busy），完全预热 62/62，各轮成功请求 p95 中位数分别 1463 / 111 ms。未命中编码中位数仍为 831 ms，不代表常规查询达标。云端重置后仅保留原运行输出汇总，补充 cache_report.py 复算。发布核对后释放 CP1 实施文件，B 保留唯一台账。下一步冻结混合输入、单独测量未见描述与准入拒绝；070 仍待扩库和独立长测。
@@ -37,7 +38,7 @@
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
 | MUS-069 真实资源ID与Java/Vue整链路 | review / B | 真实上传审核、ID 绑定、双模式、试听和权限撤回通过，详见上方 069 |
-| MUS-071 文本编码与并发性能 | in_progress / B | CP1 已完成可选向量缓存与冷热对照；待混合负载与准入验证，保持默认关闭 |
+| MUS-071 文本编码与并发性能 | in_progress / B | CP2 已完成混合负载与受控重叠验证；下一步优化首查编码，保持可选项默认关闭 |
 | MUS-070 规模与性能基线 | in_progress / B | CP2 已测低档、记录阶段耗时及真实 busy；仍缺扩库和独立压力机三轮基线 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
