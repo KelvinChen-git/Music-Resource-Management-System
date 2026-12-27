@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.taffy.music.common.Result;
 import com.taffy.music.utils.MediaResponses;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.MDC;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,7 +37,11 @@ public class DiscoveryController {
         try { query = DiscoveryQuery.parse(json.readTree(raw)); }
         catch (DiscoveryException e) { throw e; }
         catch (Exception e) { throw DiscoveryException.invalid(); }
-        Map<String, Object> result = service.search(query); result.put("request_id", requestId);
+        Map<String, Object> result;
+        try (var ignored = MDC.putCloseable("discoveryTrace", requestId)) {
+            result = service.search(query);
+        }
+        result.put("request_id", requestId);
         return ResponseEntity.ok().header("Cache-Control", "private, no-store").header("Vary", "Authorization")
                 .body(Result.success(result));
     }

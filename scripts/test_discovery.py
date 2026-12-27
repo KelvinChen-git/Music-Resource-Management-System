@@ -1,5 +1,6 @@
 """Synthetic index and real loopback worker checks. Never loads a semantic model."""
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import http.client
 import json
@@ -133,6 +134,42 @@ class DiscoveryTest(unittest.TestCase):
             return response.status, json.loads(response.read())
         finally:
             connection.close()
+
+    def test_tracing_distinguishes_busy_without_leaking_inputs(self):
+        port = self.server()
+        entered, release = threading.Event(), threading.Event()
+        encode = self.encoder.encode
+
+        def hold(text):
+            entered.set()
+            self.assertTrue(release.wait(4))
+            return encode(text)
+
+        self.encoder.encode = hold
+        headers = {'X-Discovery-Trace': '00000000-0000-4000-8000-000000000001'}
+        with self.assertLogs('sonora.discovery', level='INFO') as log:
+            with ThreadPoolExecutor(1) as pool:
+                outstanding = pool.submit(self.request, port, **headers)
+                try:
+                    self.assertTrue(entered.wait(3))
+                    status, body = self.request(port, **{'X-Discovery-Trace': headers['X-Discovery-Trace'][:-1]+'2'})
+                    self.assertEqual((status, body['error_type']), (503, 'busy'))
+                finally:
+                    release.set()
+                status, result = outstanding.result()
+                self.assertEqual(status, 200)
+                self.assertNotIn('admitted', result)
+            self.assertEqual(self.request(port, **{'X-Discovery-Trace':'untrusted'})[0], 200)
+        events = [json.loads(record.getMessage().split(' ',1)[1]) for record in log.records]
+        self.assertEqual(len(events), 2)
+        by_status = {e['status']: e for e in events}
+        self.assertFalse(by_status[503]['admitted'])
+        self.assertTrue(by_status[200]['admitted'])
+        self.assertEqual(by_status[200]['allowed'], 3)
+        for key in ('scoring_ns', 'clips_ns', 'topk_ns'):
+            self.assertGreaterEqual(by_status[200][key], 0)
+        for value in ('untrusted', 'synthetic tone', 's'*64, 'content_md5'):
+            self.assertNotIn(value, str(events))
 
     def test_actual_worker_http_requires_private_auth(self):
         port = self.server()

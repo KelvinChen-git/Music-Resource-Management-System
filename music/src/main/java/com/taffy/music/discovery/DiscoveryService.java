@@ -2,6 +2,9 @@ package com.taffy.music.discovery;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.taffy.music.domain.*;
@@ -14,6 +17,7 @@ import java.util.*;
 
 @Service
 public class DiscoveryService {
+    private static final Logger TRACE = LoggerFactory.getLogger("sonora.discovery");
     private static final long MAX_BYTES = 30L * 1024 * 1024;
     private final MusicResourceService music;
     private final FileUploadService uploads;
@@ -94,6 +98,7 @@ public class DiscoveryService {
     public Map<String, Object> search(DiscoveryQuery query) {
         long started = System.nanoTime(); access.requireViewer(); enabled();
         Map<String, Visible> before = visible(query);
+        long selected = System.nanoTime();
         ObjectNode request = json.createObjectNode();
         request.put("query_text", query.text()); request.put("retrieval_mode", query.mode()); request.put("top_k", query.topK());
         request.put("index_version", config.getIndexVersion()); request.put("model_version", config.getModelVersion());
@@ -113,7 +118,9 @@ public class DiscoveryService {
             throw DiscoveryException.unavailable();
         JsonNode candidates = response.get("results");
         if (candidates == null || !candidates.isArray() || candidates.size() > query.topK()) throw DiscoveryException.unavailable();
+        long recheck = System.nanoTime();
         access.requireViewer(); Map<String, Visible> current = visible(query);
+        long checked = System.nanoTime();
         List<Map<String, Object>> results = new ArrayList<>(); Set<String> seen = new HashSet<>();
         for (JsonNode candidate : candidates) {
             String id = string(candidate, "track_id", "[1-9][0-9]{0,18}");
@@ -154,6 +161,9 @@ public class DiscoveryService {
         result.put("index_version", config.getIndexVersion()); result.put("model_version", config.getModelVersion());
         result.put("engine_kind", kind); result.put("retrieval_mode", query.mode()); result.put("results", results);
         result.put("timings_ms", Map.of("query_encoding", encoding, "retrieval", retrieval, "total", (System.nanoTime() - started) / 1e6));
+        TRACE.debug("discovery_search id={} candidates={} select_ns={} recheck_ns={} assemble_ns={}",
+                MDC.get("discoveryTrace"), before.size(), selected - started, checked - recheck,
+                System.nanoTime() - checked);
         return result;
     }
     private static double scoreTime(JsonNode row, String key) {

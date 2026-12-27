@@ -227,7 +227,7 @@ class DiscoveryIndex:
         self.meta, self.tracks, self.positions, self.indices = meta, tracks, positions, indices
         self.segments, self.whole = segments, whole
 
-    def search(self, body, encoder):
+    def search(self, body, encoder, *, trace=None):
         fields(body, ('query_text', 'allowed_tracks', 'retrieval_mode', 'top_k', 'index_version', 'model_version'))
         require(body['index_version'] == self.meta['index_version']
                 and body['model_version'] == self.meta['model_version'], 'Index/model version unavailable', 503, 'version_mismatch')
@@ -248,6 +248,8 @@ class DiscoveryIndex:
         opening = time.perf_counter()
         result = {'index_version': self.meta['index_version'], 'model_version': self.meta['model_version'],
                   'engine_kind': self.meta['engine_kind'], 'retrieval_mode': body['retrieval_mode'], 'results': []}
+        if trace is not None:
+            trace.update(allowed=len(allowed), scoring_ns=0, clips_ns=0, topk_ns=0)
         if not allowed:
             result['timings_ms'] = {'query_encoding': 0., 'retrieval': 0.}
             return result
@@ -256,7 +258,11 @@ class DiscoveryIndex:
         ranked = []
         for tid in allowed:
             group = self.indices[tid]
+            if trace is not None:
+                score_start = time.perf_counter_ns()
             scores = self.segments[group] @ query
+            if trace is not None:
+                clips_start = time.perf_counter_ns()
             order = sorted(range(len(group)), key=lambda j: (-float(scores[j]),
                            self.meta['segments'][group[j]]['start_ms'], self.meta['segments'][group[j]]['segment_id']))
             selected = []
@@ -267,10 +273,19 @@ class DiscoveryIndex:
                 selected.append({**row, 'score': float(np.clip(scores[j], -1, 1))})
                 if len(selected) == 3:
                     break
+            if trace is not None:
+                clips_end = time.perf_counter_ns()
             score = float(self.whole[self.positions[tid]] @ query) if body['retrieval_mode'] == 'whole_track' else float(scores.max())
+            if trace is not None:
+                trace['scoring_ns'] += (clips_start - score_start) + (time.perf_counter_ns() - clips_end)
+                trace['clips_ns'] += clips_end - clips_start
             ranked.append({**self.tracks[tid], 'score': float(np.clip(score, -1, 1)),
                            'segments': [{k: v for k, v in s.items() if k != 'track_id'} for s in selected]})
+        if trace is not None:
+            top_start = time.perf_counter_ns()
         result['results'] = sorted(ranked, key=lambda r: (-r['score'], int(r['track_id'])))[:top]
+        if trace is not None:
+            trace['topk_ns'] = time.perf_counter_ns() - top_start
         result['timings_ms'] = {'query_encoding': (encoded - opening) * 1000,
                                 'retrieval': (time.perf_counter() - encoded) * 1000}
         return result

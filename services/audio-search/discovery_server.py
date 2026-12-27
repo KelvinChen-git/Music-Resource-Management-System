@@ -7,8 +7,14 @@ import json
 import os
 from pathlib import Path
 import threading
+import logging
+import re
+import time
 
 from discovery_index import DiscoveryError, DiscoveryIndex, FixtureEncoder, ClapTextEncoder, require, strict_json
+
+
+TRACE_ID = re.compile(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}')
 
 
 def make_server(index, encoder, secret, port=8091):
@@ -16,6 +22,8 @@ def make_server(index, encoder, secret, port=8091):
     gate = threading.BoundedSemaphore(1)
 
     class Handler(BaseHTTPRequestHandler):
+        trace = None
+
         def setup(self):
             super().setup()
             self.connection.settimeout(10)
@@ -34,13 +42,23 @@ def make_server(index, encoder, secret, port=8091):
             self.send_header('Connection', 'close')
             self.end_headers()
             self.wfile.write(raw)
+            if self.trace is not None:
+                self.trace['status'] = status
+                logging.getLogger('sonora.discovery').info('discovery_worker %s', json.dumps(self.trace))
 
         def do_POST(self):
             if not hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + secret):
                 return self.reply(401, {'error_type': 'unauthorized', 'message': 'Worker authentication required'})
             if self.path != '/internal/search':
                 return self.reply(404, {'error_type': 'not_found', 'message': 'Unknown worker route'})
-            if not gate.acquire(blocking=False):
+            request_id = self.headers.get('X-Discovery-Trace', '')
+            if TRACE_ID.fullmatch(request_id):
+                self.trace = {'id': request_id}
+            start = time.perf_counter_ns()
+            admitted = gate.acquire(blocking=False)
+            if self.trace is not None:
+                self.trace.update(admitted=admitted, admission_ns=time.perf_counter_ns()-start)
+            if not admitted:
                 return self.reply(503, {'error_type': 'busy', 'message': 'Encoder is busy'})
             try:
                 require(self.headers.get_content_type() == 'application/json', 'JSON required')
@@ -52,7 +70,7 @@ def make_server(index, encoder, secret, port=8091):
                 require(0 < length <= 2 * 1024 * 1024, 'Request exceeds worker limit', 413, 'request_too_large')
                 raw = self.rfile.read(length)
                 require(len(raw) == length, 'Incomplete request')
-                self.reply(200, index.search(strict_json(raw), encoder))
+                self.reply(200, index.search(strict_json(raw), encoder, trace=self.trace))
             except DiscoveryError as error:
                 self.reply(error.status, {'error_type': error.kind, 'message': error.message})
             except Exception:
@@ -97,4 +115,6 @@ def main():
 
 
 if __name__ == '__main__':
+    logging.basicConfig(level=logging.WARNING, format='%(message)s')
+    logging.getLogger('sonora.discovery').setLevel(logging.INFO)
     raise SystemExit(main())

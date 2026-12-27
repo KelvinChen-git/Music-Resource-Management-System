@@ -2,6 +2,9 @@ package com.taffy.music.discovery;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 import java.net.URI;
@@ -12,6 +15,7 @@ import java.util.Set;
 
 @Component
 public class DiscoveryClient {
+    private static final Logger TRACE = LoggerFactory.getLogger("sonora.discovery");
     private final DiscoveryProperties properties;
     private final ObjectMapper json;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
@@ -28,16 +32,22 @@ public class DiscoveryClient {
                     || base.getPort() < 1 || base.getUserInfo() != null || base.getQuery() != null || base.getFragment() != null
                     || !(base.getPath().isEmpty() || base.getPath().equals("/")) || properties.getSecret().length() < 32)
                 throw DiscoveryException.unavailable();
+            long started = System.nanoTime();
             byte[] encoded = json.writeValueAsBytes(body);
             if (encoded.length > 2 * 1024 * 1024) throw DiscoveryException.unavailable();
-            var request = HttpRequest.newBuilder(base.resolve("/internal/search")).timeout(Duration.ofSeconds(8))
+            var builder = HttpRequest.newBuilder(base.resolve("/internal/search")).timeout(Duration.ofSeconds(8))
                     .header("Content-Type", "application/json").header("Authorization", "Bearer " + properties.getSecret())
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(encoded)).build();
-            var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(encoded));
+            String id = MDC.get("discoveryTrace");
+            if (TRACE.isDebugEnabled() && id != null) builder.header("X-Discovery-Trace", id);
+            long sent = System.nanoTime();
+            var response = client.send(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream input = response.body()) {
                 byte[] raw = input.readNBytes(65537);
                 if (raw.length > 65536) throw DiscoveryException.unavailable();
                 JsonNode data = json.readTree(raw);
+                TRACE.debug("discovery_rpc id={} status={} serialize_ns={} roundtrip_ns={}",
+                        id, response.statusCode(), sent - started, System.nanoTime() - sent);
                 if (response.statusCode() == 400 && data != null && "query_tokens_exceeded".equals(data.path("error_type").asText()))
                     throw new DiscoveryException(400, "query_tokens_exceeded", "完整描述超过256个模型token，请缩短描述");
                 if (response.statusCode() == 503 && data != null && "fixture_query_unavailable".equals(data.path("error_type").asText()))

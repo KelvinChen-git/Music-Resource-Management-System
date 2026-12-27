@@ -417,6 +417,8 @@ MUS-033真实浏览器补充：Morning同一已核SHA MP3的soundfile时长15355
 - 允许显式`synthetic_fixture`编码器、自生成MP3/固定查询向量作接手联调，使用独立fixture模型/索引版本。Python须显式fixture参数，Java默认禁用且显式allow-synthetic才接收，响应及页面显著标记“合成联调，非语义模型”；不得冒充自然语言质量。真实模式保持identity/全文本，无新增训练、参考上传/保留test/付费资源。
 - 本阶段占用：新增music/.../discovery/**和测试、JwtAuthenticationInterceptor的discovery401/缓存头小增量、application-local.yml可选禁用默认配置；新增Python discovery_index/discovery_server/测试及fixture工具；新增Vue DiscoverySearch/搜索API/helper/测试，SonoraLibrary增量、reviewAudio可选mediaUrl、SonoraPlayer仅检索试听标识；关联README/PROJECT/STATUS/verification/B latest。依赖锁/旧冻结研究源码/A feed及派发不改。验收分别记录原生测试、HTTP/SQL/Range和浏览器合成闭环，真实CLAP/质量/P95不外推。
 
+**MUS-070 CP2 内部诊断（非浏览器字段）：** 仅 Java 专用日志类别 sonora.discovery 开启 DEBUG 时把服务端生成的 request_id 作为可选 X-Discovery-Trace 请求头发往回环 worker。worker 仅在鉴权通过且格式为规范 UUID 时记录该标识、受控状态、阶段耗时及计数；没有队列，busy 特指未取得非阻塞许可。日志不收录用户、检索词、令牌、曲目或原始异常；不把内部原因转发至浏览器。旧调用不传该头仍按原协议运行。
+
 ### E42. MUS-068：真实音频索引构建与证明
 
 - owner B；base8553778；本轮只扩 Python 离线构建/内部加载边界，Java公开请求/响应、Vue、schema、模型与旧研究规则不变。完整冻结范围和有界资产准备见 [MUS-068计划](verification/MUS-068-plan.md)。
