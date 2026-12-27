@@ -1,6 +1,8 @@
 # SONORA · Music Discovery Platform
 
-**当前状态（2026-12-26 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。当前分支 `codex/MUS-070-discovery-baseline`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。[MUS-070 首轮基准](docs/verification/MUS-070.md) 出现 503；[CP2 归因与复现](docs/verification/MUS-070-CP2.md) 记录：同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。合成 70k 窗口只测检索阶段，正式容量与语义质量仍待验证；用户决定最终合并。
+**当前状态（2026-12-27 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。当前分支 `codex/MUS-071-encoding-cache`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。[MUS-070 首轮基准](docs/verification/MUS-070.md) 出现 503；[CP2 归因与复现](docs/verification/MUS-070-CP2.md) 记录：同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。合成 70k 窗口只测检索阶段，正式容量与语义质量仍待验证；用户决定最终合并。
+
+[MUS-071 文本编码缓存对照](docs/verification/MUS-071.md)：仅缓存 CLAP 文本向量，默认关闭。两首开发录音，同机 1 RPS、片段模式、8 条循环描述、每组 3×20s，关闭成功 53/63（10 次 busy），完全预热 62/62，各轮成功请求 p95 中位数分别 1463 / 111 ms。未命中编码中位数仍为 831 ms，不代表常规查询达标。
 
 ## 前一 B 云端检查点：真实 CLAP / 音频索引（MUS-068）
 
