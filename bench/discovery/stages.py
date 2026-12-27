@@ -4,7 +4,10 @@ import json
 from pathlib import Path
 import re
 
-from probe import report, read_samples, percentile, require, strict_json, write_json, private_path, file_hash
+# Avoid shadowing services/audio-search/probe.py, used by the CLAP loader.
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from bench.discovery.probe import report, read_samples, percentile, require, strict_json, write_json, private_path, file_hash
 
 EVENT = re.compile(r'discovery_(rpc|search) (id=[a-f0-9-]{36}(?: [a-z_]+=[0-9]+)+)$')
 UUID = re.compile(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}')

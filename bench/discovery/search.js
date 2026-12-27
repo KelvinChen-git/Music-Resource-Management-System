@@ -5,15 +5,16 @@ import { check } from 'k6'
 
 const mode = __ENV.MODE
 const rate = Number(__ENV.RPS)
+const seconds = Number(__ENV.PROBE_SECONDS || 60)
 const pins = JSON.parse(__ENV.PINS)
 const queries = JSON.parse(open('./queries.example.json'))
-if (!__ENV.SONORA_JWT || !['segment', 'whole_track'].includes(mode) ||
+if (![20, 60].includes(seconds) || !__ENV.SONORA_JWT || !['segment', 'whole_track'].includes(mode) ||
     ![0.25, 0.5, 1, 2, 5, 10, 20].includes(rate) || !queries.length ||
     Object.keys(pins).length !== 2) throw Error('Missing or invalid B probe inputs')
 
 export const options = {
   scenarios: { probe: { executor: 'constant-arrival-rate', rate: rate * 4, timeUnit: '4s',
-    duration: '60s', preAllocatedVUs: 8, maxVUs: 8, gracefulStop: '12s' } },
+    duration: seconds + 's', preAllocatedVUs: 8, maxVUs: 8, gracefulStop: '12s' } },
   maxRedirects: 0
 }
 

@@ -20,14 +20,15 @@ def percentile(values, p):
     return round(sorted(values)[math.ceil(len(values) * p / 100) - 1], 3)
 
 
-def summarize(samples, metrics):
+def summarize(samples, metrics, *, duration=60):
+    require(duration in (20, 60))
     sent = len(samples)
     require(sent > 0 and sent == metrics['http_reqs']['count'] == metrics['iterations']['count']
             and len({s['iteration'] for s in samples}) == sent, 'Incomplete k6 run')
     good = [s for s in samples if s['ok']]
     bad = [s for s in samples if not s['ok']]
     require(len(good) == metrics['checks']['passes'] and len(bad) == metrics['checks']['fails'])
-    return dict(sent=sent, valid_responses=len(good), duration_s=60, ok_rps=len(good)/60,
+    return dict(sent=sent, valid_responses=len(good), duration_s=duration, ok_rps=len(good)/duration,
                 error_rate=len(bad)/sent, dropped_iterations=metrics.get('dropped_iterations', {}).get('count', 0),
                 http_503=sum(s['status'] == 503 for s in samples),
                 http_429=sum(s['status'] == 429 for s in samples),
