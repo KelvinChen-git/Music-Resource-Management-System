@@ -1,0 +1,260 @@
+{
+  "summary": {
+    "0": {
+      "sent": 12,
+      "hot_ok": 0,
+      "busy": 12,
+      "first_p95_ms": 531.669,
+      "hot_ok_p95_ms": null,
+      "hot_admission_p95_ms": 0.007
+    },
+    "500": {
+      "sent": 12,
+      "hot_ok": 11,
+      "busy": 1,
+      "first_p95_ms": 568.401,
+      "hot_ok_p95_ms": 545.506,
+      "hot_admission_p95_ms": 500.15
+    }
+  },
+  "observations": [
+    {
+      "block": 0,
+      "wait_ms": 0,
+      "q": 8,
+      "first_ms": 523.035216,
+      "hot_ms": 25.648789,
+      "hot_status": 503,
+      "hot_admission_ns": 7311
+    },
+    {
+      "block": 0,
+      "wait_ms": 0,
+      "q": 9,
+      "first_ms": 515.625262,
+      "hot_ms": 25.095396,
+      "hot_status": 503,
+      "hot_admission_ns": 6079
+    },
+    {
+      "block": 0,
+      "wait_ms": 0,
+      "q": 10,
+      "first_ms": 513.101854,
+      "hot_ms": 33.963044,
+      "hot_status": 503,
+      "hot_admission_ns": 6009
+    },
+    {
+      "block": 0,
+      "wait_ms": 0,
+      "q": 11,
+      "first_ms": 408.694845,
+      "hot_ms": 27.650636,
+      "hot_status": 503,
+      "hot_admission_ns": 5258
+    },
+    {
+      "block": 0,
+      "wait_ms": 0,
+      "q": 12,
+      "first_ms": 515.044527,
+      "hot_ms": 29.198957,
+      "hot_status": 503,
+      "hot_admission_ns": 6489
+    },
+    {
+      "block": 0,
+      "wait_ms": 0,
+      "q": 13,
+      "first_ms": 524.06909,
+      "hot_ms": 22.420989,
+      "hot_status": 503,
+      "hot_admission_ns": 5689
+    },
+    {
+      "block": 1,
+      "wait_ms": 500,
+      "q": 8,
+      "first_ms": 449.574321,
+      "hot_ms": 431.351549,
+      "hot_status": 200,
+      "hot_admission_ns": 395407464
+    },
+    {
+      "block": 1,
+      "wait_ms": 500,
+      "q": 9,
+      "first_ms": 527.496576,
+      "hot_ms": 507.319838,
+      "hot_status": 200,
+      "hot_admission_ns": 476869361
+    },
+    {
+      "block": 1,
+      "wait_ms": 500,
+      "q": 10,
+      "first_ms": 526.062995,
+      "hot_ms": 500.545024,
+      "hot_status": 200,
+      "hot_admission_ns": 471185360
+    },
+    {
+      "block": 1,
+      "wait_ms": 500,
+      "q": 11,
+      "first_ms": 560.786056,
+      "hot_ms": 545.505736,
+      "hot_status": 200,
+      "hot_admission_ns": 488699901
+    },
+    {
+      "block": 1,
+      "wait_ms": 500,
+      "q": 12,
+      "first_ms": 481.961433,
+      "hot_ms": 461.401834,
+      "hot_status": 200,
+      "hot_admission_ns": 426366401
+    },
+    {
+      "block": 1,
+      "wait_ms": 500,
+      "q": 13,
+      "first_ms": 437.566057,
+      "hot_ms": 419.682712,
+      "hot_status": 200,
+      "hot_admission_ns": 396044460
+    },
+    {
+      "block": 2,
+      "wait_ms": 500,
+      "q": 14,
+      "first_ms": 453.354418,
+      "hot_ms": 442.345263,
+      "hot_status": 200,
+      "hot_admission_ns": 419957401
+    },
+    {
+      "block": 2,
+      "wait_ms": 500,
+      "q": 15,
+      "first_ms": 568.401055,
+      "hot_ms": 525.497335,
+      "hot_status": 503,
+      "hot_admission_ns": 500149765
+    },
+    {
+      "block": 2,
+      "wait_ms": 500,
+      "q": 16,
+      "first_ms": 374.835778,
+      "hot_ms": 357.686286,
+      "hot_status": 200,
+      "hot_admission_ns": 330479911
+    },
+    {
+      "block": 2,
+      "wait_ms": 500,
+      "q": 17,
+      "first_ms": 427.846375,
+      "hot_ms": 416.709641,
+      "hot_status": 200,
+      "hot_admission_ns": 390732409
+    },
+    {
+      "block": 2,
+      "wait_ms": 500,
+      "q": 18,
+      "first_ms": 407.633081,
+      "hot_ms": 391.207017,
+      "hot_status": 200,
+      "hot_admission_ns": 368485280
+    },
+    {
+      "block": 2,
+      "wait_ms": 500,
+      "q": 19,
+      "first_ms": 355.649536,
+      "hot_ms": 345.77606,
+      "hot_status": 200,
+      "hot_admission_ns": 323241285
+    },
+    {
+      "block": 3,
+      "wait_ms": 0,
+      "q": 14,
+      "first_ms": 428.991343,
+      "hot_ms": 17.103318,
+      "hot_status": 503,
+      "hot_admission_ns": 6189
+    },
+    {
+      "block": 3,
+      "wait_ms": 0,
+      "q": 15,
+      "first_ms": 432.52564,
+      "hot_ms": 19.781333,
+      "hot_status": 503,
+      "hot_admission_ns": 5568
+    },
+    {
+      "block": 3,
+      "wait_ms": 0,
+      "q": 16,
+      "first_ms": 360.139157,
+      "hot_ms": 18.533464,
+      "hot_status": 503,
+      "hot_admission_ns": 5308
+    },
+    {
+      "block": 3,
+      "wait_ms": 0,
+      "q": 17,
+      "first_ms": 441.93225,
+      "hot_ms": 28.586055,
+      "hot_status": 503,
+      "hot_admission_ns": 4877
+    },
+    {
+      "block": 3,
+      "wait_ms": 0,
+      "q": 18,
+      "first_ms": 531.66945,
+      "hot_ms": 15.638713,
+      "hot_status": 503,
+      "hot_admission_ns": 4246
+    },
+    {
+      "block": 3,
+      "wait_ms": 0,
+      "q": 19,
+      "first_ms": 408.228684,
+      "hot_ms": 19.847652,
+      "hot_status": 503,
+      "hot_admission_ns": 6920
+    }
+  ],
+  "evidence": {
+    "busy_503": 13,
+    "other_503": 0,
+    "missing_rpc_or_worker": 0,
+    "successful_p95_ms": {
+      "serialize": 0.506,
+      "roundtrip": 534.561,
+      "select": 10.598,
+      "recheck": 13.378,
+      "assemble": 0.443,
+      "admission": 476.869,
+      "scoring": 0.254,
+      "clips": 0.334,
+      "topk": 0.005
+    }
+  },
+  "bank_sha256": "76e4a0aafcfc23f10ff35355856a9912ae588ae236dab313eb8d60865e114f7e",
+  "identical_first_pairs": 12,
+  "logs": {
+    "worker.log": "0f8828d618ee348c1313689019f5348c0642e201e7a50e353c67e0d4436536c4",
+    "java.log": "03b36f06953ef37de1b7b04540846d804f056b7251c7e0e9bd4ba9559a83e9ae"
+  }
+}
