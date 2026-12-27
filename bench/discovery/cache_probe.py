@@ -49,10 +49,11 @@ def query(token, q, mode='segment'):
     return data
 
 
-def run_load(folder, token, pins, k6, *, plan=None, duration=DURATION):
+def run_load(folder, token, pins, k6, *, plan=None, duration=DURATION, rate=1):
+    require(rate in (1,2))
     folder.mkdir(mode=0o700)
     env = dict(PATH=os.environ['PATH'], HOME=str(folder), NO_PROXY='*', K6_NO_USAGE_REPORT='true',
-               SONORA_JWT=token, MODE='segment', INDEX_VERSION=VERSION, RPS='1',
+               SONORA_JWT=token, MODE='segment', INDEX_VERSION=VERSION, RPS=str(rate),
                PROBE_SECONDS=str(duration), PINS=json.dumps(pins))
     if plan is not None:
         env['PROBE_PLAN'] = json.dumps(plan)
