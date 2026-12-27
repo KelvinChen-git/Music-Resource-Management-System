@@ -38,44 +38,50 @@ def summarize(samples, metrics):
                    for k in ('query_encoding','retrieval','total')})
 
 
+def read_samples(log):
+    samples = []
+    for line in log.read_text().splitlines():
+        if 'SONORA ' in line:
+            msg = json.loads(line.split(' msg=', 1)[1])
+            require(msg.startswith('SONORA '))
+            samples.append(strict_json(msg.removeprefix('SONORA ')))
+    return samples
+
+
 def report(out):
     rows = []
     for path in sorted(out.glob('*-*/summary.json')):
         mode, rate = path.parent.name.split('-')
         metrics = strict_json(path.read_bytes())['metrics']
         log = path.with_name('samples.log')
-        samples = []
-        for line in log.read_text().splitlines():
-            if 'SONORA ' in line:
-                msg = json.loads(line.split(' msg=', 1)[1])
-                require(msg.startswith('SONORA '))
-                samples.append(strict_json(msg.removeprefix('SONORA ')))
-        rows.append(dict(mode=mode, target_rps=int(rate), samples_sha256=file_hash(log),
+        samples = read_samples(log)
+        rows.append(dict(mode=mode, target_rps=float(rate), samples_sha256=file_hash(log),
                          summary_sha256=file_hash(path), **summarize(samples, metrics)))
     require(rows and {r['mode'] for r in rows} == {'segment','whole_track'})
     return rows
 
-def run(mysql, k6, index, out):
+
+def run(mysql, k6, index, out, *, version='mus069-real-01', rates=(1, 2)):
     _, actors, tracks = verified_state(mysql)
     token = actors['reader'][1]
     manifest = DiscoveryIndex(private_path(index, 'b'))
     pins = {tid: dict(sha=t['content_sha256'], duration=t['duration_ms'])
             for tid,t in manifest.tracks.items()}
-    require(set(pins) == set(tracks) and manifest.meta['index_version'] == 'mus069-real-01'
+    require(set(pins) == set(tracks) and manifest.meta['index_version'] == version
             and manifest.meta['engine_kind'] == 'clap_identity')
     modes = ('segment','whole_track')
     for mode in modes:
         status, _, raw = request(ROUTE, token, {**QUERY, 'retrieval_mode':mode})
         data = strict_json(raw)['data']
         require(status == 200 and data['retrieval_mode'] == mode and data['engine_kind'] == 'clap_identity'
-                and data['index_version'] == 'mus069-real-01' and len(data['results']) == 2)
-    for rate in (1,2):
+                and data['index_version'] == version and len(data['results']) == 2)
+    for rate in rates:
         stop = False
         for mode in modes:
-            run = out / f'{mode}-{rate}'
+            run = out / f'{mode}-{rate:g}'
             run.mkdir()
             env = dict(PATH=os.environ['PATH'], HOME=str(out), NO_PROXY='*', K6_NO_USAGE_REPORT='true',
-                       SONORA_JWT=token, MODE=mode, RPS=str(rate), PINS=json.dumps(pins))
+                       SONORA_JWT=token, MODE=mode, INDEX_VERSION=version, RPS=str(rate), PINS=json.dumps(pins))
             with (run / 'driver.log').open('x') as log:
                 subprocess.run([k6,'run','--no-usage-report','--address=','--quiet',
                                 '--console-output',run/'samples.log','--summary-export',run/'summary.json',
@@ -94,9 +100,13 @@ if __name__ == '__main__':
     parser.add_argument('--k6', required=True)
     parser.add_argument('--index', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--index-version', default='mus069-real-01')
+    parser.add_argument('--rates', type=float, nargs='+', choices=(0.25,0.5,1,2), default=[1,2])
     args = parser.parse_args()
+    if sorted(set(args.rates)) != args.rates:
+        parser.error('Use distinct, increasing rates')
     os.umask(0o077)
     out = new_output(args.output, 'b')
-    rows = run(args.mysql, args.k6, args.index, out)
+    rows = run(args.mysql, args.k6, args.index, out, version=args.index_version, rates=args.rates)
     write_json(out/'probe.json', rows)
     print(json.dumps(rows, indent=2))

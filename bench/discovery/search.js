@@ -8,11 +8,11 @@ const rate = Number(__ENV.RPS)
 const pins = JSON.parse(__ENV.PINS)
 const queries = JSON.parse(open('./queries.example.json'))
 if (!__ENV.SONORA_JWT || !['segment', 'whole_track'].includes(mode) ||
-    ![1, 2, 5, 10, 20].includes(rate) || !queries.length ||
+    ![0.25, 0.5, 1, 2, 5, 10, 20].includes(rate) || !queries.length ||
     Object.keys(pins).length !== 2) throw Error('Missing or invalid B probe inputs')
 
 export const options = {
-  scenarios: { probe: { executor: 'constant-arrival-rate', rate, timeUnit: '1s',
+  scenarios: { probe: { executor: 'constant-arrival-rate', rate: rate * 4, timeUnit: '4s',
     duration: '60s', preAllocatedVUs: 8, maxVUs: 8, gracefulStop: '12s' } },
   maxRedirects: 0
 }
@@ -20,7 +20,7 @@ export const options = {
 function valid(body) {
   const d = body.data
   if (body.code !== 200 || d.engine_kind !== 'clap_identity' ||
-      d.index_version !== 'mus069-real-01' || d.model_version !== 'clap-A-fae3e9c0-identity-fulltext256-v1' ||
+      d.index_version !== __ENV.INDEX_VERSION || d.model_version !== 'clap-A-fae3e9c0-identity-fulltext256-v1' ||
       d.retrieval_mode !== mode || !Array.isArray(d.results) || d.results.length !== 2 ||
       new Set(d.results.map(r => r.track_id)).size !== 2 ||
       !['query_encoding','retrieval','total'].every(k => Number.isFinite(d.timings_ms[k]) && d.timings_ms[k] >= 0)) return false
@@ -44,12 +44,13 @@ export default function () {
     headers:{Authorization:'Bearer ' + __ENV.SONORA_JWT, 'Content-Type':'application/json'}, timeout:'10s'
   })
   const ms = Date.now() - start
-  let ok = false, stages = null
+  let ok = false, stages = null, id = null
   try {
     const body = res.json()
+    if (body.data && /^[0-9a-f-]{36}$/.test(body.data.request_id)) id = body.data.request_id
     ok = res.status === 200 && valid(body)
     if (ok) stages = body.data.timings_ms
   } catch (_) { ok = false }
   check(res, {'valid real response': () => ok})
-  console.log('SONORA ' + JSON.stringify({iteration,query,status:res.status,ms,ok,stages,timeout:res.error_code===1050}))
+  console.log('SONORA ' + JSON.stringify({iteration,query,id,status:res.status,ms,ok,stages,timeout:res.error_code===1050}))
 }

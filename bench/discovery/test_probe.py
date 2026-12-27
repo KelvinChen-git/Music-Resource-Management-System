@@ -1,6 +1,7 @@
 import unittest
 
 from probe import summarize
+from stages import join
 from discovery_index import DiscoveryError
 
 
@@ -32,6 +33,20 @@ class ProbeStats(unittest.TestCase):
         self.metrics['checks'] = dict(passes=0, fails=4)
         self.samples[0]['ok'] = False
         self.assertIsNone(summarize(self.samples, self.metrics)['p95_ms'])
+
+
+    def test_busy_requires_correlated_denial(self):
+        key = '00000000-0000-4000-8000-000000000001'
+        fail = dict(id=key, ok=False, status=503)
+        events = dict(search={}, rpc={key:dict(status=503)}, worker={key:dict(status=503, admitted=False)})
+        self.assertEqual(join([fail], events, set())['busy_503'], 1)
+        events['worker'][key]['admitted'] = True
+        self.assertEqual(join([fail], events, set())['other_503'], 1)
+        events['worker'].clear()
+        result = join([fail], events, set())
+        self.assertEqual((result['busy_503'], result['missing_rpc_or_worker']), (0, 1))
+        with self.assertRaises(DiscoveryError):
+            join([fail,fail], events, set())
 
 
 if __name__ == '__main__':
