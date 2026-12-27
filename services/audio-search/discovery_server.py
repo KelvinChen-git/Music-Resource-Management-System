@@ -18,13 +18,37 @@ from discovery_index import DiscoveryError, DiscoveryIndex, FixtureEncoder, Clap
 TRACE_ID = re.compile(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}')
 
 
-def make_server(index, encoder, secret, port=8091, *, text_cache_size=0):
+class Admission:
+    """One active request and, only when enabled, one bounded waiter."""
+
+    def __init__(self, wait_ms):
+        require(type(wait_ms) is int and 0 <= wait_ms <= 500, 'Invalid admission wait')
+        self.wait = wait_ms / 1000
+        self.active = threading.BoundedSemaphore(1)
+        self.turn = threading.Lock()
+
+    def acquire(self):
+        if not self.wait:
+            return self.active.acquire(blocking=False)
+        # Hold the turn while waiting, so later arrivals cannot bypass the waiter.
+        if not self.turn.acquire(blocking=False):
+            return False
+        try:
+            return self.active.acquire(timeout=self.wait)
+        finally:
+            self.turn.release()
+
+    def release(self):
+        self.active.release()
+
+
+def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admission_wait_ms=0):
     require(isinstance(secret, str) and len(secret) >= 32, 'Worker secret must contain at least32 characters', 503)
     require(type(text_cache_size) is int and 0 <= text_cache_size <= 1024, 'Invalid text cache size')
     if text_cache_size:
         require(index.meta['engine_kind'] == 'clap_identity', 'Caching requires real CLAP')
         encoder = TextVectorCache(encoder, text_cache_size)
-    gate = threading.BoundedSemaphore(1)
+    gate = Admission(admission_wait_ms)
 
     class Handler(BaseHTTPRequestHandler):
         trace = None
@@ -60,7 +84,7 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0):
             if TRACE_ID.fullmatch(request_id):
                 self.trace = {'id': request_id}
             start = time.perf_counter_ns()
-            admitted = gate.acquire(blocking=False)
+            admitted = gate.acquire()
             if self.trace is not None:
                 self.trace.update(admitted=admitted, admission_ns=time.perf_counter_ns()-start)
             if not admitted:
@@ -99,11 +123,15 @@ def main():
     parser.add_argument('--index', type=Path, required=True, help='Private manifest.json')
     parser.add_argument('--text-cache-size', type=int, default=0,
                         help='Optional per-worker LRU of validated embeddings (0=off, max 1024, TTL 300s)')
+    parser.add_argument('--admission-wait-ms', type=int, default=0,
+                        help='One optional waiting request (0=fail fast, max 500 ms)')
     parser.add_argument('--port', type=int, default=8091)
     parser.add_argument('--allow-synthetic', action='store_true')
     parser.add_argument('--checkpoint', type=Path)
     parser.add_argument('--offline-cache', type=Path)
     args = parser.parse_args()
+    if not 0 <= args.admission_wait_ms <= 500:
+        parser.error('admission wait must be 0..500 ms')
     if not 0 <= args.text_cache_size <= 1024:
         parser.error('Text cache size must be 0..1024')
     try:
@@ -116,7 +144,7 @@ def main():
             encoder = ClapTextEncoder(args.checkpoint, args.offline_cache)
             encoder.verify_index(index)
         server = make_server(index, encoder, os.environ.get('MUSIC_DISCOVERY_SECRET', ''), args.port,
-                             text_cache_size=args.text_cache_size)
+                             text_cache_size=args.text_cache_size, admission_wait_ms=args.admission_wait_ms)
         print(json.dumps({'status': 'listening', 'host': '127.0.0.1', 'port': server.server_port,
                           'engine_kind': index.meta['engine_kind'], 'index_version': index.meta['index_version'],
                           'model_version': index.meta['model_version']}), flush=True)

@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services/audio-sea
 
 import numpy as np
 from discovery_index import DiscoveryError, DiscoveryIndex, FixtureEncoder, strict_json
-from discovery_server import make_server
+from discovery_server import Admission, make_server
 from make_discovery_fixture import write_fixture
 
 
@@ -134,6 +134,40 @@ class DiscoveryTest(unittest.TestCase):
             return response.status, json.loads(response.read())
         finally:
             connection.close()
+
+    def test_one_waiter_without_barging(self):
+        gate = Admission(500)
+        self.assertTrue(gate.acquire())
+        waiting = threading.Event()
+        acquire = gate.active.acquire
+
+        def signal(**kwargs):
+            waiting.set()
+            return acquire(**kwargs)
+
+        gate.active.acquire = signal
+        with ThreadPoolExecutor(1) as pool:
+            pending = pool.submit(gate.acquire)
+            try:
+                self.assertTrue(waiting.wait(2))
+                self.assertFalse(gate.acquire())  # no second waiting place
+                self.assertFalse(pending.done())
+            finally:
+                gate.release()
+            self.assertTrue(pending.result(timeout=2))
+            gate.release()
+
+    def test_timeout_releases_waiting_place_but_not_active_permit(self):
+        for bad in (-1, 501, True, 1.5):
+            with self.assertRaises(DiscoveryError):
+                Admission(bad)
+        gate = Admission(10)
+        self.assertTrue(gate.acquire())
+        self.assertFalse(gate.acquire())
+        self.assertFalse(gate.active.acquire(blocking=False))
+        gate.release()
+        self.assertTrue(gate.acquire())
+        gate.release()
 
     def test_tracing_distinguishes_busy_without_leaking_inputs(self):
         port = self.server()
