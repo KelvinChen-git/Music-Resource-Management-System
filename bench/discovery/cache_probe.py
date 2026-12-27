@@ -24,9 +24,10 @@ QUERIES = strict_json((HERE/'queries.example.json').read_bytes())
 
 
 @contextmanager
-def worker(index, encoder, capacity):
+def worker(index, encoder, capacity, *, wait_ms=0):
     # Reuse exactly one loaded checkpoint. Each condition has a fresh, empty LRU.
-    server = make_server(index, encoder, os.environ['MUSIC_DISCOVERY_SECRET'], text_cache_size=capacity)
+    server = make_server(index, encoder, os.environ['MUSIC_DISCOVERY_SECRET'], text_cache_size=capacity,
+                         admission_wait_ms=wait_ms)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -48,20 +49,23 @@ def query(token, q, mode='segment'):
     return data
 
 
-def run_load(folder, token, pins, k6):
+def run_load(folder, token, pins, k6, *, plan=None, duration=DURATION):
     folder.mkdir(mode=0o700)
     env = dict(PATH=os.environ['PATH'], HOME=str(folder), NO_PROXY='*', K6_NO_USAGE_REPORT='true',
                SONORA_JWT=token, MODE='segment', INDEX_VERSION=VERSION, RPS='1',
-               PROBE_SECONDS=str(DURATION), PINS=json.dumps(pins))
+               PROBE_SECONDS=str(duration), PINS=json.dumps(pins))
+    if plan is not None:
+        env['PROBE_PLAN'] = json.dumps(plan)
     with (folder/'driver.log').open('x') as log:
         subprocess.run([k6,'run','--no-usage-report','--address=','--quiet',
                         '--console-output',folder/'samples.log','--summary-export',folder/'summary.json',
                         HERE/'search.js'], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
-                       check=True, timeout=DURATION+30)
+                       check=True, timeout=duration+30)
     samples = read_samples(folder/'samples.log')
     metrics = strict_json((folder/'summary.json').read_bytes())['metrics']
-    result = summarize(samples, metrics, duration=DURATION)
-    require({s['query'] for s in samples} == set(range(len(QUERIES))), 'Incomplete query coverage')
+    result = summarize(samples, metrics, duration=duration)
+    if plan is None:
+        require({s['query'] for s in samples} == set(range(len(QUERIES))), 'Incomplete query coverage')
     return samples, result
 
 

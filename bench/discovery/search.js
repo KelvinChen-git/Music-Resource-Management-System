@@ -1,5 +1,6 @@
 // k6, loopback only. The token comes from the child environment, never the CLI.
 import http from 'k6/http'
+import crypto from 'k6/crypto'
 import exec from 'k6/execution'
 import { check } from 'k6'
 
@@ -7,7 +8,8 @@ const mode = __ENV.MODE
 const rate = Number(__ENV.RPS)
 const seconds = Number(__ENV.PROBE_SECONDS || 60)
 const pins = JSON.parse(__ENV.PINS)
-const queries = JSON.parse(open('./queries.example.json'))
+const scheduled = !!__ENV.PROBE_PLAN
+const queries = scheduled ? JSON.parse(__ENV.PROBE_PLAN) : JSON.parse(open('./queries.example.json'))
 if (![20, 60].includes(seconds) || !__ENV.SONORA_JWT || !['segment', 'whole_track'].includes(mode) ||
     ![0.25, 0.5, 1, 2, 5, 10, 20].includes(rate) || !queries.length ||
     Object.keys(pins).length !== 2) throw Error('Missing or invalid B probe inputs')
@@ -38,20 +40,21 @@ function valid(body) {
 
 export default function () {
   const iteration = exec.scenario.iterationInTest
-  const query = iteration % queries.length
+  const query = scheduled ? iteration : iteration % queries.length
   const payload = JSON.stringify({ query: {kind:'text', text:queries[query]}, retrieval_mode:mode, top_k:10 })
   const start = Date.now()
   const res = http.post('http://127.0.0.1:8081/api/discovery/search', payload, {
     headers:{Authorization:'Bearer ' + __ENV.SONORA_JWT, 'Content-Type':'application/json'}, timeout:'10s'
   })
   const ms = Date.now() - start
-  let ok = false, stages = null, id = null
+  let ok = false, stages = null, id = null, resultHash
   try {
     const body = res.json()
     if (body.data && /^[0-9a-f-]{36}$/.test(body.data.request_id)) id = body.data.request_id
     ok = res.status === 200 && valid(body)
     if (ok) stages = body.data.timings_ms
+    if (ok && scheduled) resultHash = crypto.sha256(JSON.stringify(body.data.results), 'hex')
   } catch (_) { ok = false }
   check(res, {'valid real response': () => ok})
-  console.log('SONORA ' + JSON.stringify({iteration,query,id,status:res.status,ms,ok,stages,timeout:res.error_code===1050}))
+  console.log('SONORA ' + JSON.stringify({iteration,query,id,resultHash,status:res.status,ms,ok,stages,timeout:res.error_code===1050}))
 }
