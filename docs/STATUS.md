@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-071 / B / CP1 in_progress**：codex/MUS-071-encoding-cache，base d5c039f1a4c1fea49b203a82cf7d6e5d9504cbb4，前 B c294abd0d3347dafce210c878c0fc460bbbb50ba，ack A 45b366229170f3af00456ba96fbada5946e5f61e。仅占用 Python discovery_server、discovery_build 的源码摘要列表、编码缓存与测试、bench/discovery、B 独立环境恢复工具、CONTRACTS、README、STATUS、B latest 和 verification/MUS-071*。从 070 CP2 追踪结果验证可选的有界文本向量复用。验收：版本隔离、无原文/结果缓存、失效淘汰、错误不入缓存，真实冷热对照、排序一致、命中后权限及撤权验证。070 真实扩库及独立长测仍待执行；不默认启用，无算法/浏览器 API/模型/依赖或 schema 变更。
+
 - **MUS-070 / B / CP2 review，阶段 in_progress**：沿用 codex/MUS-070-discovery-baseline，base 16282a89ca23e415654864c65ea1f01067aea91d，前 B 216ca9c44e9185d607ef2809e71f66a9d205c56a，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 占用 Java discovery 及测试、Python discovery_index/server 及测试、bench/discovery、CONTRACTS 观测备注、README、STATUS、B latest、verification/MUS-070-CP2*。目标：可选择开启不记录用户内容的内部阶段观测；按 request_id 核实 503，低档与 1 RPS 探测，保留失败和实际版本。E41 浏览器契约、索引格式、排序、准入策略、依赖及 UI 不动。
 - **070 CP2 实测：** [复现与失败](verification/MUS-070-CP2.md) / [JSON](verification/MUS-070-CP2.json) / [CSV](verification/MUS-070-CP2.csv)。Java 345、Python 38、统计 4 通过，恢复 069 上传审核后在干净 3e4751f 构建 mus070-cp2-01（2 首 / 74 片段，向量与 069 一致）。同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。未回填 CP1 失败原因。发布回读后释放 CP2 实施文件，B 保留唯一台账；下一步补独立压测、扩库及编码瓶颈对照。
 

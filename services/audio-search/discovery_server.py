@@ -11,14 +11,19 @@ import logging
 import re
 import time
 
+from discovery_cache import TextVectorCache
 from discovery_index import DiscoveryError, DiscoveryIndex, FixtureEncoder, ClapTextEncoder, require, strict_json
 
 
 TRACE_ID = re.compile(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}')
 
 
-def make_server(index, encoder, secret, port=8091):
+def make_server(index, encoder, secret, port=8091, *, text_cache_size=0):
     require(isinstance(secret, str) and len(secret) >= 32, 'Worker secret must contain at least32 characters', 503)
+    require(type(text_cache_size) is int and 0 <= text_cache_size <= 1024, 'Invalid text cache size')
+    if text_cache_size:
+        require(index.meta['engine_kind'] == 'clap_identity', 'Caching requires real CLAP')
+        encoder = TextVectorCache(encoder, text_cache_size)
     gate = threading.BoundedSemaphore(1)
 
     class Handler(BaseHTTPRequestHandler):
@@ -70,7 +75,10 @@ def make_server(index, encoder, secret, port=8091):
                 require(0 < length <= 2 * 1024 * 1024, 'Request exceeds worker limit', 413, 'request_too_large')
                 raw = self.rfile.read(length)
                 require(len(raw) == length, 'Incomplete request')
-                self.reply(200, index.search(strict_json(raw), encoder, trace=self.trace))
+                result = index.search(strict_json(raw), encoder, trace=self.trace)
+                if self.trace is not None and self.trace['allowed']:
+                    self.trace['text_cache'] = ('hit' if encoder.last_hit else 'miss') if text_cache_size else 'off'
+                self.reply(200, result)
             except DiscoveryError as error:
                 self.reply(error.status, {'error_type': error.kind, 'message': error.message})
             except Exception:
@@ -89,11 +97,15 @@ def make_server(index, encoder, secret, port=8091):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--index', type=Path, required=True, help='Private manifest.json')
+    parser.add_argument('--text-cache-size', type=int, default=0,
+                        help='Optional per-worker LRU of validated embeddings (0=off, max 1024, TTL 300s)')
     parser.add_argument('--port', type=int, default=8091)
     parser.add_argument('--allow-synthetic', action='store_true')
     parser.add_argument('--checkpoint', type=Path)
     parser.add_argument('--offline-cache', type=Path)
     args = parser.parse_args()
+    if not 0 <= args.text_cache_size <= 1024:
+        parser.error('Text cache size must be 0..1024')
     try:
         index = DiscoveryIndex(args.index)
         if index.meta['engine_kind'] == 'synthetic_fixture':
@@ -103,7 +115,8 @@ def main():
                     'Explicit checkpoint and offline cache required', 503, 'model_unavailable')
             encoder = ClapTextEncoder(args.checkpoint, args.offline_cache)
             encoder.verify_index(index)
-        server = make_server(index, encoder, os.environ.get('MUSIC_DISCOVERY_SECRET', ''), args.port)
+        server = make_server(index, encoder, os.environ.get('MUSIC_DISCOVERY_SECRET', ''), args.port,
+                             text_cache_size=args.text_cache_size)
         print(json.dumps({'status': 'listening', 'host': '127.0.0.1', 'port': server.server_port,
                           'engine_kind': index.meta['engine_kind'], 'index_version': index.meta['index_version'],
                           'model_version': index.meta['model_version']}), flush=True)

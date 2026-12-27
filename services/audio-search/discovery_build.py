@@ -19,7 +19,7 @@ from discovery_index import (CHECKPOINT_REVISION, CHECKPOINT_SHA256, ROBERTA_REV
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_FILES = ['services/audio-search/' + name for name in
-    ('discovery_build.py', 'discovery_index.py', 'discovery_server.py', 'checkpoint_model.py',
+    ('discovery_build.py', 'discovery_index.py', 'discovery_server.py', 'discovery_cache.py', 'checkpoint_model.py',
      'probe.py', 'preprocess.py')] + ['scripts/build_discovery_index.py']
 
 
