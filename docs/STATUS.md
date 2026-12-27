@@ -4,7 +4,8 @@
 
 ## 当前 B 检查点与交付
 
-- **MUS-070 / B / CP2 in_progress**：沿用 codex/MUS-070-discovery-baseline，base 16282a89ca23e415654864c65ea1f01067aea91d，前 B 216ca9c44e9185d607ef2809e71f66a9d205c56a，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 占用 Java discovery 及测试、Python discovery_index/server 及测试、bench/discovery、CONTRACTS 观测备注、README、STATUS、B latest、verification/MUS-070-CP2*。目标：可选择开启不记录用户内容的内部阶段观测；按 request_id 核实 503，低档与 1 RPS 探测，保留失败和实际版本。E41 浏览器契约、索引格式、排序、准入策略、依赖及 UI 不动。
+- **MUS-070 / B / CP2 review，阶段 in_progress**：沿用 codex/MUS-070-discovery-baseline，base 16282a89ca23e415654864c65ea1f01067aea91d，前 B 216ca9c44e9185d607ef2809e71f66a9d205c56a，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 占用 Java discovery 及测试、Python discovery_index/server 及测试、bench/discovery、CONTRACTS 观测备注、README、STATUS、B latest、verification/MUS-070-CP2*。目标：可选择开启不记录用户内容的内部阶段观测；按 request_id 核实 503，低档与 1 RPS 探测，保留失败和实际版本。E41 浏览器契约、索引格式、排序、准入策略、依赖及 UI 不动。
+- **070 CP2 实测：** [复现与失败](verification/MUS-070-CP2.md) / [JSON](verification/MUS-070-CP2.json) / [CSV](verification/MUS-070-CP2.csv)。Java 345、Python 38、统计 4 通过，恢复 069 上传审核后在干净 3e4751f 构建 mus070-cp2-01（2 首 / 74 片段，向量与 069 一致）。同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。未回填 CP1 失败原因。发布回读后释放 CP2 实施文件，B 保留唯一台账；下一步补独立压测、扩库及编码瓶颈对照。
 
 - **MUS-070 / B / CP1 review，阶段 in_progress**：codex/MUS-070-discovery-baseline，base d176967e5f9169ad7fc6e41e83b29937e3654ec0，前 B 45c19915ee478e6932d0ed5fc8dbb39fad8833de，ack A 45b366229170f3af00456ba96fbada5946e5f61e。B 本阶段仅占用 bench/discovery、docs/verification/MUS-070*、README 入口、STATUS 和 B latest。验收：隔离 B 两首实模双模式恒定到达探测，与固定种子 1k/10k/70k 的独立合成检索分开记录，保留各轮、失败、实际开销与可复现输入。不改 API/模型/锁/生产实现，不外推正式 SLA。
 - **070 CP1 结果：** [报告](verification/MUS-070.md) / [汇总](verification/MUS-070.json)。真实 CLAP A 两首 74 窗口，1 RPS × 60s 各一轮，片段成功 43/60、整曲 46/61，合计 32 次 503。成功 p95 1593/1627 ms，未达目标，停止升档。另有 144 组合成精确检索微基准、2160 次观测，不能作真实音乐或整链路结果。下一步 CP2 细化准入拒绝与阶段观测，测较低可持续档，再做扩库及独立压力机三轮验证；当前尚无优化、部署、人评结论。
@@ -31,7 +32,7 @@
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
 | MUS-069 真实资源ID与Java/Vue整链路 | review / B | 真实上传审核、ID 绑定、双模式、试听和权限撤回通过，详见上方 069 |
-| MUS-070 规模与性能基线 | in_progress / B | CP1 已记录合成微基准与实模过载；CP2 待补阶段观测、低负载与正式三轮基线 |
+| MUS-070 规模与性能基线 | in_progress / B | CP2 已测低档、记录阶段耗时及真实 busy；仍缺扩库和独立压力机三轮基线 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
 ## 移交前历史（以下状态不覆盖上方现行 B 结果）
