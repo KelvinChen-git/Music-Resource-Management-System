@@ -273,8 +273,41 @@ class TextIdentityTest(unittest.TestCase):
             if corrupt: ids[0, 80] = 13
             return {'input_ids': ids, 'attention_mask': mask}
         encoder = consumer.ClapTextEncoder.__new__(consumer.ClapTextEncoder)
+        encoder.trim_padding = False
         encoder.sdk = SimpleNamespace(tokenize=tokenize)
         return encoder
+
+    def test_trim_only_verified_tail_through_full_limit(self):
+        for length in (3, 77, 78, 110, 255, 256):
+            encoder = self.encoder(length)
+            fixed = encoder._text_input('sample')
+            self.assertEqual(fixed['input_ids'].shape, (1, 256))
+            encoder.trim_padding = True
+            trimmed = encoder._text_input('sample')
+            for name in ('input_ids', 'attention_mask'):
+                np.testing.assert_array_equal(trimmed[name], fixed[name][:, :length])
+            self.assertEqual(trimmed['input_ids'][0, -1], 2)
+
+    def test_trim_refuses_overflow_and_corruption_before_slicing(self):
+        for length, corrupt in [(257, False), (110, True)]:
+            encoder = self.encoder(length, corrupt)
+            encoder.trim_padding = True
+            with self.assertRaises(consumer.DiscoveryError):
+                encoder._text_input('bad input')
+        for key, value in [('attention_mask', 1), ('input_ids', 9)]:
+            encoder = self.encoder()
+            encoder.trim_padding = True
+            tokenize = encoder.sdk.tokenize
+
+            def bad_tail(text, **kwargs):
+                batch = tokenize(text, **kwargs)
+                if not isinstance(text, str):
+                    batch[key][0,-1] = value
+                return batch
+
+            encoder.sdk.tokenize = bad_tail
+            with self.assertRaises(consumer.DiscoveryError):
+                encoder._text_input('bad padding')
 
     def test_over77_text_is_preserved_with_actual_nonpadding_proof(self):
         encoder = self.encoder(); value = encoder._text_input('explicit synthetic token test')

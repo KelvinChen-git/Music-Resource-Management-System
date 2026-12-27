@@ -308,8 +308,9 @@ class FixtureEncoder:
 
 class ClapTextEncoder:
     """Frozen A checkpoint; full256 tokens with no truncation or network fallback."""
-    def __init__(self, checkpoint, offline_cache):
+    def __init__(self, checkpoint, offline_cache, *, trim_padding=False):
         import os
+        self.trim_padding = trim_padding
         require(Path(offline_cache).is_dir(), 'Offline model cache unavailable', 503, 'model_unavailable')
         self.checkpoint_path = regular(checkpoint)
         self.offline_cache = Path(offline_cache).absolute()
@@ -380,6 +381,10 @@ class ClapTextEncoder:
                 'Complete query token identity/padding mismatch', 503)
         self.last_tokenization = {'untruncated_tokens': n, 'encoded_nonpad_tokens': int(mask.sum()),
                                   'input_ids_sha256': hashlib.sha256(json.dumps(raw, separators=(',', ':')).encode()).hexdigest()}
+        # The full padded batch is verified above even on the short path. RoBERTa
+        # consumes only these two tensors; never infer length from a token value.
+        if self.trim_padding:
+            return {key: encoded[key][:, :n] for key in ('input_ids', 'attention_mask')}
         return encoded
 
     def encode(self, text):

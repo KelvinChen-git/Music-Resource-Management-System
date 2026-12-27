@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-071 / B / CP3 in_progress**：codex/MUS-071-encoding-cache，base 405f9777e5ecc89067d315f3db3dd38b5de37b07，前 B feed 73f8098baa6050c1d227a1556fd30a1f6fca7d0b，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP3 占用 discovery_index、discovery_server、scripts/test_discovery_build.py、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP3*。验证可选的去尾部 padding：冻结 200 条描述及边界，保持完整 token、屏蔽位核验和超长拒绝；FP32 向量逐分量、余弦差与分数绝对误差均 ≤1e-5，双模式歌曲与片段 ID、顺序、边界零差异。比较无缓存首查，记录失败，不改浏览器 API、模型权重、依赖、数据库或 UI。
+
 - **MUS-071 / B / CP2 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base cd3370d204f0e58af88471a41a1237c1f23f3129，前 B feed c30001b6aed5fa9f9999f69681bcf4aeb3048113，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP2 实施范围：discovery_server、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP2*。冻结 200 条工程描述，实模对照首次、预热和混合请求；在不增加编码并发、不改变默认行为的前提下评估最多一个限时等待者，核验满员、超时、释放及相同输入结果。浏览器 API、模型、数据库、依赖、UI 不变。
 - **071 CP2 实测：** [报告与失败](verification/MUS-071-CP2.md) / [汇总](verification/MUS-071-CP2.json) / [逐次计时](verification/MUS-071-CP2.csv) / [重叠](verification/MUS-071-CP2-overlap.json)。e1298fa 重新上传审核绑定及建库，驱动 5dcfe74，重叠证据 765cfeb。真实两曲、74 片段，同机 k6 1 RPS、200 条工程描述，324/324 成功，首次组 182/182、p95 574 ms；混合两组 61 对结果一致。独立重叠实验后到请求：立即拒绝成功 0/12，等待上限 500 ms 成功 11/12，成功 p95 545.506 ms。仍未达 300 ms，等待位和文本缓存默认关闭。下一步隔离测量首次文本编码开销，补 070 扩库及长测。发布回读后释放 CP2 实施文件，B 保留唯一台账。
 

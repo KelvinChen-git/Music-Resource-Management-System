@@ -121,6 +121,8 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admissi
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--index', type=Path, required=True, help='Private manifest.json')
+    parser.add_argument('--trim-text-padding', action='store_true',
+                        help='Omit only verified trailing padding from CLAP inference')
     parser.add_argument('--text-cache-size', type=int, default=0,
                         help='Optional per-worker LRU of validated embeddings (0=off, max 1024, TTL 300s)')
     parser.add_argument('--admission-wait-ms', type=int, default=0,
@@ -137,11 +139,13 @@ def main():
     try:
         index = DiscoveryIndex(args.index)
         if index.meta['engine_kind'] == 'synthetic_fixture':
+            require(not args.trim_text_padding, 'Trimming requires real CLAP')
             encoder = FixtureEncoder(index, enabled=args.allow_synthetic)
         else:
             require(not args.allow_synthetic and args.checkpoint and args.offline_cache,
                     'Explicit checkpoint and offline cache required', 503, 'model_unavailable')
-            encoder = ClapTextEncoder(args.checkpoint, args.offline_cache)
+            encoder = ClapTextEncoder(args.checkpoint, args.offline_cache,
+                                      trim_padding=args.trim_text_padding)
             encoder.verify_index(index)
         server = make_server(index, encoder, os.environ.get('MUSIC_DISCOVERY_SECRET', ''), args.port,
                              text_cache_size=args.text_cache_size, admission_wait_ms=args.admission_wait_ms)
