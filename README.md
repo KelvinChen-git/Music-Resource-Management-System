@@ -1,6 +1,6 @@
 # SONORA · Music Discovery Platform
 
-**当前状态（2026-12-26 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。分支 `codex/MUS-069-real-discovery-e2e`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。两首只证明集成，负载与语义质量另验；用户决定最终合并。
+**当前状态（2026-12-26 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。当前分支 `codex/MUS-070-discovery-baseline`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。[MUS-070 首轮基准](docs/verification/MUS-070.md) 另测得同机 1 RPS 下出现 503，未达到规划目标。合成 70k 窗口只测检索阶段，正式容量与语义质量仍待验证；用户决定最终合并。
 
 ## 前一 B 云端检查点：真实 CLAP / 音频索引（MUS-068）
 

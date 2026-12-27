@@ -4,6 +4,9 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-070 / B / CP1 review，阶段 in_progress**：codex/MUS-070-discovery-baseline，base d176967e5f9169ad7fc6e41e83b29937e3654ec0，前 B 45c19915ee478e6932d0ed5fc8dbb39fad8833de，ack A 45b366229170f3af00456ba96fbada5946e5f61e。B 本阶段仅占用 bench/discovery、docs/verification/MUS-070*、README 入口、STATUS 和 B latest。验收：隔离 B 两首实模双模式恒定到达探测，与固定种子 1k/10k/70k 的独立合成检索分开记录，保留各轮、失败、实际开销与可复现输入。不改 API/模型/锁/生产实现，不外推正式 SLA。
+- **070 CP1 结果：** [报告](verification/MUS-070.md) / [汇总](verification/MUS-070.json)。真实 CLAP A 两首 74 窗口，1 RPS × 60s 各一轮，片段成功 43/60、整曲 46/61，合计 32 次 503。成功 p95 1593/1627 ms，未达目标，停止升档。另有 144 组合成精确检索微基准、2160 次观测，不能作真实音乐或整链路结果。下一步 CP2 细化准入拒绝与阶段观测，测较低可持续档，再做扩库及独立压力机三轮验证；当前尚无优化、部署、人评结论。
+
 - **MUS-069 / B / review**：codex/MUS-069-real-discovery-e2e，base 659a46953a93c83e966d2e8e1e4e36dd48379046，ack A 45b366229170f3af00456ba96fbada5946e5f61e，前 B d60802c523de16d97454f3c1f11293c6692a2bab。本阶段范围：真实导入、验证脚本和测试、Maven 本地启动助手、必要的检索边界修复、验证报告、唯一台账及 B latest。验收为隔离 B 空库 V001/V002、真实账号上传及管理员审核、唯一 ID 与内容证明、实模索引、两种 Java 搜索、浏览器定位试听与撤权，失败重试不重复。E41/E42 不变；不改主设计/模型/锁/schema/旧报告，不训练或自动合并。
 - **069 实测：** 干净 593463d8ff0b97fa6ce026c985508cd0423ec7d3 构建 mus069-real-01（CLAP A / 2 首真实开发 MP3 / 74 窗口，绑定 ID 1、2）。上传后中断、续跑、重放无重复；Java 345、Node 89、Python 69 通过。实模 worker 63 项断言、Java HTTP 28、故障 5、Chromium 16 通过，包括管理员查询中拒审与暂停后撤权。见[复现及失败记录](verification/MUS-069.md)和[聚合证据](verification/MUS-069.json)。实现文件于发布核对后释放，B 保留负责人和唯一台账。尚无本阶段人评、负载分位数、性能提升或上线结论。
 
@@ -26,7 +29,7 @@
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
 | MUS-069 真实资源ID与Java/Vue整链路 | review / B | 真实上传审核、ID 绑定、双模式、试听和权限撤回通过，详见上方 069 |
-| MUS-070 规模与性能基线 | todo / B | 分开记录合成向量微基准和已授权实模调用，固定清单、复测与失败；未测不填值 |
+| MUS-070 规模与性能基线 | in_progress / B | CP1 已记录合成微基准与实模过载；CP2 待补阶段观测、低负载与正式三轮基线 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
 ## 移交前历史（以下状态不覆盖上方现行 B 结果）
