@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-071 / B / CP6 in_progress**：codex/MUS-071-encoding-cache，base 5d68ceb44a25a505af2876bc5b1040d6b7216568，前 B feed 15f32df2874653256601d1c2a8be290fe81f5687，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 services/audio-search/discovery_server.py、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP6*。沿用 CP5 的真实 Java/MySQL/CLAP、同组输入、去填充加复核、缓存关闭，比较 0/150 ms 单等待位（ABBA，每档 2 RPS × 60s），记录准入原因、503、超时、延迟尾部与 CPU。核对成功排序与时间、分数差 ≤1e-5；独立验证等待中撤权。仅扩充内部诊断，不改默认配置、公共 API、数据库、模型、依赖或 UI。
+
 - **MUS-071 / B / CP5 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 6594b367552546de256483ba514652a2867444c0，前 B feed 9eaf0d5b4e165a84e64a72cb389288c756a8e0f6，ack A 45b366229170f3af00456ba96fbada5946e5f61e。限 bench/discovery、B 私有恢复脚本、README、STATUS、B latest、verification/MUS-071-CP5*。使用实际 Java/MySQL/CLAP，对比固定长度与带近分复核的去填充，按相同长短输入核对顺序/区间、分数误差 ≤1e-5、请求 ID、成功与失败、复核次数、进程 CPU 和延迟；缓存、等待关闭。无 API、索引格式、依赖、数据库结构或 UI 改动。
 - **071 CP5 实测：** [报告与命令](verification/MUS-071-CP5.md) / [JSON](verification/MUS-071-CP5.json) / [逐次](verification/MUS-071-CP5.csv)。实现及重建 7244cf6。两首开发录音、74 窗，90 对六语言串行 Java p95 570.920 → 413.318 ms，结果顺序及区间一致。同机 2 RPS 各 60 秒，固定与去填充加复核分别成功 91/121、119/121，busy 503 为 30、2，成功 p95 587、471 ms；Python CPU 时间 84.073、57.929 秒。仍未达 300 ms，保持默认关闭。 下一步对照有限等待对长短混合的拒绝与延迟影响，补 070 真实扩库长测。发布核对后释放 CP5 实施文件，B 保留唯一台账。
 

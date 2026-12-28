@@ -210,19 +210,23 @@ class DiscoveryTest(unittest.TestCase):
         acquire = gate.active.acquire
 
         def signal(**kwargs):
-            waiting.set()
+            if 'timeout' in kwargs:
+                waiting.set()
             return acquire(**kwargs)
 
         gate.active.acquire = signal
         with ThreadPoolExecutor(1) as pool:
-            pending = pool.submit(gate.acquire)
+            trace, rejected = {}, {}
+            pending = pool.submit(gate.acquire, trace)
             try:
                 self.assertTrue(waiting.wait(2))
-                self.assertFalse(gate.acquire())  # no second waiting place
+                self.assertFalse(gate.acquire(rejected))
+                self.assertEqual(rejected['admission_outcome'], 'full')
                 self.assertFalse(pending.done())
             finally:
                 gate.release()
             self.assertTrue(pending.result(timeout=2))
+            self.assertEqual(trace['admission_outcome'], 'waited')
             gate.release()
 
     def test_timeout_releases_waiting_place_but_not_active_permit(self):
@@ -231,7 +235,9 @@ class DiscoveryTest(unittest.TestCase):
                 Admission(bad)
         gate = Admission(10)
         self.assertTrue(gate.acquire())
-        self.assertFalse(gate.acquire())
+        trace = {}
+        self.assertFalse(gate.acquire(trace))
+        self.assertEqual(trace['admission_outcome'], 'timeout')
         self.assertFalse(gate.active.acquire(blocking=False))
         gate.release()
         self.assertTrue(gate.acquire())
@@ -265,6 +271,9 @@ class DiscoveryTest(unittest.TestCase):
         events = [json.loads(record.getMessage().split(' ',1)[1]) for record in log.records]
         self.assertEqual(len(events), 2)
         by_status = {e['status']: e for e in events}
+        self.assertEqual(by_status[200]['admission_outcome'], 'immediate')
+        self.assertEqual(by_status[503]['admission_outcome'], 'busy')
+        self.assertNotIn('admission_outcome', result)
         self.assertFalse(by_status[503]['admitted'])
         self.assertTrue(by_status[200]['admitted'])
         self.assertEqual(by_status[200]['allowed'], 3)

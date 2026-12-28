@@ -27,14 +27,21 @@ class Admission:
         self.active = threading.BoundedSemaphore(1)
         self.turn = threading.Lock()
 
-    def acquire(self):
+    def acquire(self, trace=None):
+        def finish(outcome):
+            if trace is not None:
+                trace['admission_outcome'] = outcome
+            return outcome in ('immediate', 'waited')
+
         if not self.wait:
-            return self.active.acquire(blocking=False)
-        # Hold the turn while waiting, so later arrivals cannot bypass the waiter.
+            return finish('immediate' if self.active.acquire(blocking=False) else 'busy')
+        # Hold the turn through both attempts. Only the first contender may wait.
         if not self.turn.acquire(blocking=False):
-            return False
+            return finish('full')
         try:
-            return self.active.acquire(timeout=self.wait)
+            if self.active.acquire(blocking=False):
+                return finish('immediate')
+            return finish('waited' if self.active.acquire(timeout=self.wait) else 'timeout')
         finally:
             self.turn.release()
 
@@ -84,7 +91,7 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admissi
             if TRACE_ID.fullmatch(request_id):
                 self.trace = {'id': request_id}
             start = time.perf_counter_ns()
-            admitted = gate.acquire()
+            admitted = gate.acquire(self.trace)
             if self.trace is not None:
                 self.trace.update(admitted=admitted, admission_ns=time.perf_counter_ns()-start)
             if not admitted:
