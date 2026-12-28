@@ -43,8 +43,12 @@ def cases(tokenize):
             for target in TARGETS:
                 if target == 257 and offset:
                     continue
+                if lang == 'en' and target == 257:
+                    prompt = ''
                 while True:
-                    prompt = (prompt + ' ' + lines[(offset+n) % 5]).strip()
+                    # The English overflow case can exceed the independent 1000-char cap.
+                    line = 'Jazz!' if lang == 'en' and target == 257 else lines[(offset+n) % 5]
+                    prompt = (prompt + ' ' + line).strip()
                     n += 1
                     require(0 < len(prompt) <= 1000)
                     raw = tokenize(prompt,truncation=False)['input_ids']
