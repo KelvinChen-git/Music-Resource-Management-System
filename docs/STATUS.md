@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-071 / B / CP5 in_progress**：codex/MUS-071-encoding-cache，base 6594b367552546de256483ba514652a2867444c0，前 B feed 9eaf0d5b4e165a84e64a72cb389288c756a8e0f6，ack A 45b366229170f3af00456ba96fbada5946e5f61e。限 bench/discovery、B 私有恢复脚本、README、STATUS、B latest、verification/MUS-071-CP5*。使用实际 Java/MySQL/CLAP，对比固定长度与带近分复核的去填充，按相同长短输入核对顺序/区间、分数误差 ≤1e-5、请求 ID、成功与失败、复核次数、进程 CPU 和延迟；缓存、等待关闭。无 API、索引格式、依赖、数据库结构或 UI 改动。
+
 - **MUS-071 / B / CP4 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base a3022fd59487aa8c398da2dd71ae6b73795a8530，前 B feed cc4524ec8e4207961dad474f0785a88148aa8d24，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP4 限 discovery_index、discovery_cache、scripts/test_discovery*、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP4*。真实离线 CLAP 固定 CPU FP32；多语言输入非填充 token 必须完整、超限拒绝。向量分量/余弦及分数误差上限 1e-5，保护后双模式歌曲与片段顺序/区间零差异。另用合成近分夹具验证回退、缓存和权限，不以构造样本估计实际频率。不改 Java/Vue、浏览器 API、数据库、模型、索引和依赖。
 - **071 CP4 实测：** [报告与命令](verification/MUS-071-CP4.md) / [JSON](verification/MUS-071-CP4.json) / [配对](verification/MUS-071-CP4.csv)。实现 c6e6280，驱动 4d3a14f。真实 CLAP 六种语言 90 对，纯编码 p95 566.228 → 439.899 ms，长输入去填充后仍为 458.199 ms。12 次超限全部拒绝。真实两曲、合成 70k 窗及刻意构造的近分组，双模式保护后共 540 次对照无排序或时间差异；仅构造组无保护时各有 83/90 换序。默认关闭去填充；未测复核后的端到端延迟或语义质量。 下一步验证带复核的长短混合 HTTP 成本及 070 扩库长测。发布核对后释放 CP4 实施文件，B 保留唯一台账。
 

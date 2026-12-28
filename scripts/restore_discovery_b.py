@@ -166,13 +166,14 @@ def main():
            'LOGGING_LEVEL_SONORA_DISCOVERY':'DEBUG'}
     env.pop('MUSIC_DB_ROOT_PASSWORD', None)
     java = args.java.resolve()
-    with db.start(run):
+    with db.start(run) as mysql_proc:
         with serving([java, '-jar', JAR, '--spring.profiles.active=local', '--server.address=127.0.0.1'],
-                     8081, run/'java.log', env):
+                     8081, run/'java.log', env) as java_proc:
             if live:
                 child = {k:v for k,v in os.environ.items() if not k.startswith('MUSIC_')}
                 subprocess.run(command[1:], cwd=ROOT, check=True, env={**child, 'MUSIC_DISCOVERY_SECRET':key,
-                               'B_RUN':str(run), 'B_MYSQL':str(db.mysql)})
+                               'B_RUN':str(run), 'B_MYSQL':str(db.mysql),
+                               'B_JAVA_PID':str(java_proc.pid), 'B_DB_PID':str(mysql_proc.pid)})
             else:
                 bind(db, java, args.bcrypt.resolve())
 

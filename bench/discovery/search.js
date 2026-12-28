@@ -48,14 +48,22 @@ export default function () {
     headers:{Authorization:'Bearer ' + __ENV.SONORA_JWT, 'Content-Type':'application/json'}, timeout:'10s'
   })
   const ms = Date.now() - start
-  let ok = false, stages = null, id = null, resultHash
+  let ok = false, stages = null, id = null, resultHash, ranks
   try {
     const body = res.json()
     if (body.data && /^[0-9a-f-]{36}$/.test(body.data.request_id)) id = body.data.request_id
     ok = res.status === 200 && valid(body)
     if (ok) stages = body.data.timings_ms
+    if (ok && scheduled && __ENV.CAPTURE_RANKS === '1') {
+      // Private run log only. Never include titles, preview links or user input.
+      ranks = body.data.results.map(r => ({
+        track_id:r.track_id, score:r.score, segments:r.segments.map(s => ({
+          segment_id:s.segment_id, start_ms:s.start_ms, end_ms:s.end_ms, score:s.score
+        }))
+      }))
+    }
     if (ok && scheduled) resultHash = crypto.sha256(stable(body.data.results), 'hex')
   } catch (_) { ok = false }
   check(res, {'valid real response': () => ok})
-  console.log('SONORA ' + JSON.stringify({iteration,query,id,resultHash,status:res.status,ms,ok,stages,timeout:res.error_code===1050}))
+  console.log('SONORA ' + JSON.stringify({iteration,query,id,resultHash,ranks,status:res.status,ms,ok,stages,timeout:res.error_code===1050}))
 }

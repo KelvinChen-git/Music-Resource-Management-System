@@ -49,14 +49,16 @@ def query(token, q, mode='segment'):
     return data
 
 
-def run_load(folder, token, pins, k6, *, plan=None, duration=DURATION, rate=1):
+def run_load(folder, token, pins, k6, *, plan=None, duration=DURATION, rate=1, capture_ranks=False):
     require(rate in (1,2))
     folder.mkdir(mode=0o700)
     env = dict(PATH=os.environ['PATH'], HOME=str(folder), NO_PROXY='*', K6_NO_USAGE_REPORT='true',
                SONORA_JWT=token, MODE='segment', INDEX_VERSION=VERSION, RPS=str(rate),
                PROBE_SECONDS=str(duration), PINS=json.dumps(pins))
     if plan is not None:
-        env['PROBE_PLAN'] = json.dumps(plan)
+        env['PROBE_PLAN'] = json.dumps(plan, ensure_ascii=False)
+        if capture_ranks:
+            env['CAPTURE_RANKS'] = '1'
     with (folder/'driver.log').open('x') as log:
         subprocess.run([k6,'run','--no-usage-report','--address=','--quiet',
                         '--console-output',folder/'samples.log','--summary-export',folder/'summary.json',
