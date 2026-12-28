@@ -123,7 +123,10 @@ def main():
         arm = f'round-{number}'
         with worker(index, encoder, 0, wait_ms=wait):
             samples, stats = measure_load(run, arm, warm(), pins, texts)
-        batch, joined = collect(run, arm, 'load', samples, plan, serial, seen)
+        # CP5 validates the encoding path; the round label is only for reporting.
+        batch, joined = collect(run, 'guarded', 'load', samples, plan, serial, seen)
+        for row in batch:
+            row['arm'] = arm
         outcomes = annotate(batch, samples, read_events(run/'java.log', run/'worker.log'), wait)
         stats.update(joined, arm=arm, wait_ms=wait, outcomes=outcomes,
                      rechecks=sum(r['recheck'] == 1 for r in batch),
