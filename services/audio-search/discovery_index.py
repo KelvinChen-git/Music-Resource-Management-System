@@ -8,6 +8,8 @@ import time
 import numpy as np
 
 MAX_TRACKS = 5000
+# Two scores can each drift by the empirical FP32 tolerance in opposite directions.
+RECHECK_GAP = 2e-5
 MAX_BYTES = 30 * 1024 * 1024
 MODEL_VERSION = 'clap-A-fae3e9c0-identity-fulltext256-v1'
 CHECKPOINT_SHA256 = 'fae3e9c087f2909c28a09dc31c8dfcdacbc42ba44c70e972b58c1bd1caf6dedd'
@@ -253,9 +255,31 @@ class DiscoveryIndex:
         if not allowed:
             result['timings_ms'] = {'query_encoding': 0., 'retrieval': 0.}
             return result
-        query = matrix(encoder.encode(text.strip()), (1, 512))[0]
-        encoded = time.perf_counter()
+        fixed = getattr(encoder, 'fixed_encode', None)
+        encode = encoder.encode
+        encoding_time = 0.
+        rechecked = False
+        while True:
+            started = time.perf_counter()
+            query = matrix(encode(text.strip()), (1, 512))[0]
+            encoding_time += time.perf_counter() - started
+            rows, close = self._rank(allowed, query, body['retrieval_mode'], top, trace,
+                                     fixed is not None and not rechecked)
+            if not close or rechecked:
+                break
+            # Reuse the validated candidate snapshot and never recurse through the cache.
+            encode = fixed
+            rechecked = True
+        if trace is not None:
+            trace['fixed_recheck'] = rechecked
+        result['results'] = rows
+        result['timings_ms'] = {'query_encoding': encoding_time * 1000,
+                                'retrieval': (time.perf_counter() - opening - encoding_time) * 1000}
+        return result
+
+    def _rank(self, allowed, query, mode, top, trace, guard):
         ranked = []
+        close_clips = set()
         for tid in allowed:
             group = self.indices[tid]
             if trace is not None:
@@ -266,16 +290,20 @@ class DiscoveryIndex:
             order = sorted(range(len(group)), key=lambda j: (-float(scores[j]),
                            self.meta['segments'][group[j]]['start_ms'], self.meta['segments'][group[j]]['segment_id']))
             selected = []
-            for j in order:
+            for pos, j in enumerate(order):
                 row = self.meta['segments'][group[j]]
                 if any(max(row['start_ms'], s['start_ms']) < min(row['end_ms'], s['end_ms']) for s in selected):
                     continue
+                # Before greedy exclusion, even a runner-up overlapping this
+                # winner could take its place. Include the third clip cutoff.
+                if guard and pos+1 < len(order) and scores[j]-scores[order[pos+1]] <= RECHECK_GAP:
+                    close_clips.add(tid)
                 selected.append({**row, 'score': float(np.clip(scores[j], -1, 1))})
                 if len(selected) == 3:
                     break
             if trace is not None:
                 clips_end = time.perf_counter_ns()
-            score = float(self.whole[self.positions[tid]] @ query) if body['retrieval_mode'] == 'whole_track' else float(scores.max())
+            score = float(self.whole[self.positions[tid]] @ query) if mode == 'whole_track' else float(scores.max())
             if trace is not None:
                 trace['scoring_ns'] += (clips_start - score_start) + (time.perf_counter_ns() - clips_end)
                 trace['clips_ns'] += clips_end - clips_start
@@ -283,12 +311,15 @@ class DiscoveryIndex:
                            'segments': [{k: v for k, v in s.items() if k != 'track_id'} for s in selected]})
         if trace is not None:
             top_start = time.perf_counter_ns()
-        result['results'] = sorted(ranked, key=lambda r: (-r['score'], int(r['track_id'])))[:top]
+        ranked.sort(key=lambda r: (-r['score'], int(r['track_id'])))
+        winners = ranked[:top]
+        close = guard and any(
+            row['track_id'] in close_clips or
+            (i+1 < len(ranked) and row['score']-ranked[i+1]['score'] <= RECHECK_GAP)
+            for i, row in enumerate(winners))
         if trace is not None:
-            trace['topk_ns'] = time.perf_counter_ns() - top_start
-        result['timings_ms'] = {'query_encoding': (encoded - opening) * 1000,
-                                'retrieval': (time.perf_counter() - encoded) * 1000}
-        return result
+            trace['topk_ns'] += time.perf_counter_ns() - top_start
+        return winners, close
 
 
 class FixtureEncoder:
@@ -366,7 +397,7 @@ class ClapTextEncoder:
         with self.torch.inference_mode():
             return self.sdk.get_audio_embedding_from_data(waveforms, use_tensor=False)
 
-    def _text_input(self, text):
+    def _text_input(self, text, *, fixed=False):
         require(isinstance(text, str) and 0 < len(text.strip()) <= 1000, 'Invalid query text')
         raw = self.sdk.tokenize(text, truncation=False)['input_ids']
         require(2 <= len(raw) <= 256, 'Complete query exceeds256 tokens', 400, 'query_tokens_exceeded')
@@ -383,12 +414,19 @@ class ClapTextEncoder:
                                   'input_ids_sha256': hashlib.sha256(json.dumps(raw, separators=(',', ':')).encode()).hexdigest()}
         # The full padded batch is verified above even on the short path. RoBERTa
         # consumes only these two tensors; never infer length from a token value.
-        if self.trim_padding:
+        if self.trim_padding and not fixed:
             return {key: encoded[key][:, :n] for key in ('input_ids', 'attention_mask')}
         return encoded
 
-    def encode(self, text):
-        encoded = self._text_input(text)
+    @property
+    def fixed_encode(self):
+        return self._fixed if self.trim_padding else None
+
+    def _fixed(self, text):
+        return self.encode(text, fixed=True)
+
+    def encode(self, text, *, fixed=False):
+        encoded = self._text_input(text, fixed=fixed)
         def tokenizer(batch):
             require(batch == [text], 'Unexpected model text batch', 503)
             return encoded

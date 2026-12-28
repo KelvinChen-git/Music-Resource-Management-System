@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-071 / B / CP4 in_progress**：codex/MUS-071-encoding-cache，base a3022fd59487aa8c398da2dd71ae6b73795a8530，前 B feed cc4524ec8e4207961dad474f0785a88148aa8d24，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP4 限 discovery_index、discovery_cache、scripts/test_discovery*、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP4*。真实离线 CLAP 固定 CPU FP32；多语言输入非填充 token 必须完整、超限拒绝。向量分量/余弦及分数误差上限 1e-5，保护后双模式歌曲与片段顺序/区间零差异。另用合成近分夹具验证回退、缓存和权限，不以构造样本估计实际频率。不改 Java/Vue、浏览器 API、数据库、模型、索引和依赖。
+
 - **MUS-071 / B / CP3 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 405f9777e5ecc89067d315f3db3dd38b5de37b07，前 B feed 73f8098baa6050c1d227a1556fd30a1f6fca7d0b，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP3 实施范围：discovery_index、discovery_server、scripts/test_discovery_build.py、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP3*。验证可选的去尾部 padding：冻结 200 条描述及边界，保持完整 token、屏蔽位核验和超长拒绝；FP32 向量逐分量、余弦差与分数绝对误差均 ≤1e-5，双模式歌曲与片段 ID、顺序、边界零差异。比较无缓存首查，记录失败，不改浏览器 API、模型权重、依赖、数据库或 UI。
 - **071 CP3 实测：** [报告与命令](verification/MUS-071-CP3.md) / [汇总](verification/MUS-071-CP3.json) / [配对](verification/MUS-071-CP3.csv) / [k6](verification/MUS-071-CP3-load.csv)。实现及建库 15815c6，配对 009408b，负载 b16202e。两首开发录音、74 个片段，缓存及等待关闭。200 条短描述配对 Java p95 449.451 → 101.008 ms；含边界和中文共 207 对，排名和片段区间一致。同机 k6 2 RPS 各 60s，固定长度成功 107/121（14 次 busy）、去填充 121/121，成功 p95 571 → 115 ms。仅限本轮短输入，不代表正式容量。可选 --trim-text-padding 默认关闭。回读后释放实施文件，B 保留唯一台账；下一步多语言长输入、近分稳定性及 070 扩库长测。
 

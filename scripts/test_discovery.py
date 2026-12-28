@@ -8,12 +8,15 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services/audio-search"))
 
 import numpy as np
 from discovery_index import DiscoveryError, DiscoveryIndex, FixtureEncoder, strict_json
+from discovery_cache import TextVectorCache
 from discovery_server import Admission, make_server
 from make_discovery_fixture import write_fixture
 
@@ -58,6 +61,71 @@ class DiscoveryTest(unittest.TestCase):
         result = self.index.search(self.body(allowed_tracks=allowed, top_k=1), self.encoder)
         self.assertEqual(result['results'][0]['track_id'], '2')
         self.assertNotIn('1', [r['track_id'] for r in result['results']])
+
+    def near_encoder(self):
+        def vector(sign):
+            v = np.zeros((1, 512))
+            v[0, :2] = [1, sign * 4e-6]
+            return v / np.linalg.norm(v)
+        return SimpleNamespace(encode=Mock(return_value=vector(1)),
+                               fixed_encode=Mock(return_value=vector(-1)))
+
+    def set_scores(self, tid, scores):
+        self.index.segments = self.index.segments.copy()
+        self.index.whole = self.index.whole.copy()
+        # Unit rows with controlled score margins; only signs of coordinate 1 differ.
+        for i, (score, sign) in zip(self.index.indices[tid], scores, strict=True):
+            self.index.segments[i] = 0
+            self.index.segments[i, :2] = [score, sign * np.sqrt(1-score**2)]
+        mean = self.index.segments[self.index.indices[tid]].mean(axis=0)
+        self.index.whole[self.index.positions[tid]] = mean / np.linalg.norm(mean)
+
+    def test_near_top_k_cutoff_rechecks_cache_hits_and_filters(self):
+        for tid, sign in [('1',1), ('2',-1)]:
+            self.set_scores(tid, [(x,sign) for x in (.8,.6,.5,.4,.3)])
+        enc = self.near_encoder()
+        cache = TextVectorCache(enc, 2)
+        allowed = self.body()['allowed_tracks'][:2]
+        for mode in ('segment','whole_track'):
+            request = self.body(allowed_tracks=allowed, top_k=1, retrieval_mode=mode)
+            raw = self.index.search(request, SimpleNamespace(encode=enc.encode))
+            self.assertEqual(raw['results'][0]['track_id'], '1')
+            trace = {}
+            out = self.index.search(request, cache, trace=trace)
+            self.assertTrue(trace['fixed_recheck'])
+            self.assertEqual(out['results'][0]['track_id'], '2')
+        self.assertTrue(cache.last_hit)
+        self.assertEqual(enc.fixed_encode.call_count, 2)
+        # Track 2 was revoked; the same cached query now has a single decisive candidate.
+        allowed.pop()
+        self.assertEqual(self.index.search(request,cache)['results'][0]['track_id'], '1')
+        self.assertEqual(enc.fixed_encode.call_count, 2)
+
+    def test_close_overlapping_clips_recheck_before_exclusion(self):
+        self.set_scores('1', [(.8,1),(.8,-1),(.6,1),(.5,1),(.3,1)])
+        request = self.body(allowed_tracks=self.body()['allowed_tracks'][:1])
+        enc = self.near_encoder()
+        for mode in ('segment','whole_track'):
+            request['retrieval_mode'] = mode
+            first = self.index.search(request, enc)['results'][0]['segments'][0]
+            self.assertEqual(first['start_ms'],5000)
+        self.assertEqual(enc.fixed_encode.call_count,2)
+
+    def test_recheck_error_never_returns_unverified_result(self):
+        enc = self.near_encoder()
+        enc.fixed_encode.side_effect = DiscoveryError(503,'unavailable','failed')
+        with self.assertRaises(DiscoveryError):
+            self.index.search(self.body(),enc)
+        enc.fixed_encode.assert_called_once()
+
+    def test_no_call_on_empty_and_only_one_recheck_for_exact_ties(self):
+        enc = self.near_encoder()
+        self.index.search(self.body(allowed_tracks=[]),enc)
+        enc.encode.assert_not_called()
+        enc.fixed_encode.assert_not_called()
+        self.index.search(self.body(),enc)
+        enc.encode.assert_called_once()
+        enc.fixed_encode.assert_called_once()
 
     def test_empty_allowed_set_does_not_encode(self):
         result = self.index.search(self.body(allowed_tracks=[], query_text='not in fixture'), self.encoder)

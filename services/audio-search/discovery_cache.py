@@ -21,6 +21,10 @@ class TextVectorCache:
         self._entries = OrderedDict()
         self.last_hit = False
 
+    @property
+    def fixed_encode(self):
+        return getattr(self._encoder, 'fixed_encode', None)
+
     def encode(self, text):
         # Exact input, without additional folding or truncation. Keys cannot be
         # compared across model/index reloads, even for identical queries.
