@@ -1,10 +1,11 @@
 # 项目状态与交接
 
-最后更新：2026-12-27（America/Chicago）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 暂停开发和台账写入；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
+最后更新：2026-12-28（America/Chicago）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 暂停开发和台账写入；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
 
 ## 当前 B 检查点与交付
 
-- **MUS-071 / B / CP6 in_progress**：codex/MUS-071-encoding-cache，base 5d68ceb44a25a505af2876bc5b1040d6b7216568，前 B feed 15f32df2874653256601d1c2a8be290fe81f5687，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 services/audio-search/discovery_server.py、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP6*。沿用 CP5 的真实 Java/MySQL/CLAP、同组输入、去填充加复核、缓存关闭，比较 0/150 ms 单等待位（ABBA，每档 2 RPS × 60s），记录准入原因、503、超时、延迟尾部与 CPU。核对成功排序与时间、分数差 ≤1e-5；独立验证等待中撤权。仅扩充内部诊断，不改默认配置、公共 API、数据库、模型、依赖或 UI。
+- **MUS-071 / B / CP6 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 5d68ceb44a25a505af2876bc5b1040d6b7216568，前 B feed 15f32df2874653256601d1c2a8be290fe81f5687，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 services/audio-search/discovery_server.py、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP6*。沿用 CP5 的真实 Java/MySQL/CLAP、同组输入、去填充加复核、缓存关闭，比较 0/150 ms 单等待位（ABBA，每档 2 RPS × 60s），记录准入原因、503、超时、延迟尾部与 CPU。核对成功排序与时间、分数差 ≤1e-5；独立验证等待中撤权。仅扩充内部诊断，不改默认配置、公共 API、数据库、模型、依赖或 UI。
+- **071 CP6 实测：** [报告与命令](verification/MUS-071-CP6.md) / [JSON](verification/MUS-071-CP6.json) / [逐次](verification/MUS-071-CP6.csv)。实现 4711086，复验建库和驱动 983670b。两首开发录音、74 窗，去填充加复核，同机 2 RPS、四轮各 60 秒。复验 0 / 150 ms 等待上限分别成功 230/241、241/242，503 为 11、1；成功 p95 为 541、485 ms。两次运行均减少拒绝，但上次 p95 从 526 升至 580 ms，维持默认 0 ms。等待中撤权只返回可见歌曲，原试听 404、恢复 206。 070 授权扩库与独立长测仍缺。下一步推进可恢复导入及索引回滚的故障验证。回读后释放 CP6 实施文件，B 保留唯一台账。
 
 - **MUS-071 / B / CP5 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 6594b367552546de256483ba514652a2867444c0，前 B feed 9eaf0d5b4e165a84e64a72cb389288c756a8e0f6，ack A 45b366229170f3af00456ba96fbada5946e5f61e。限 bench/discovery、B 私有恢复脚本、README、STATUS、B latest、verification/MUS-071-CP5*。使用实际 Java/MySQL/CLAP，对比固定长度与带近分复核的去填充，按相同长短输入核对顺序/区间、分数误差 ≤1e-5、请求 ID、成功与失败、复核次数、进程 CPU 和延迟；缓存、等待关闭。无 API、索引格式、依赖、数据库结构或 UI 改动。
 - **071 CP5 实测：** [报告与命令](verification/MUS-071-CP5.md) / [JSON](verification/MUS-071-CP5.json) / [逐次](verification/MUS-071-CP5.csv)。实现及重建 7244cf6。两首开发录音、74 窗，90 对六语言串行 Java p95 570.920 → 413.318 ms，结果顺序及区间一致。同机 2 RPS 各 60 秒，固定与去填充加复核分别成功 91/121、119/121，busy 503 为 30、2，成功 p95 587、471 ms；Python CPU 时间 84.073、57.929 秒。仍未达 300 ms，保持默认关闭。 下一步对照有限等待对长短混合的拒绝与延迟影响，补 070 真实扩库长测。发布核对后释放 CP5 实施文件，B 保留唯一台账。
@@ -49,7 +50,7 @@
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
 | MUS-069 真实资源ID与Java/Vue整链路 | review / B | 真实上传审核、ID 绑定、双模式、试听和权限撤回通过，详见上方 069 |
-| MUS-071 文本编码与并发性能 | in_progress / B | CP5 已测混合 HTTP、复核与 CPU；待有限等待对照及真实扩库，保持可选项默认关闭 |
+| MUS-071 文本编码与并发性能 | in_progress / B | CP6 已验证有限等待和排队期间撤权；混合查询延迟与真实扩库仍待改善，保持可选项默认关闭 |
 | MUS-070 规模与性能基线 | in_progress / B | CP2 已测低档、记录阶段耗时及真实 busy；仍缺扩库和独立压力机三轮基线 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
