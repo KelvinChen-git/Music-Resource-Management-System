@@ -1,0 +1,191 @@
+{
+  "measures": {
+    "serial_fixed": {
+      "p95_ms": 570.92,
+      "busy_503": 0,
+      "other_503": 0,
+      "missing_rpc_or_worker": 0,
+      "successful_p95_ms": {
+        "serialize": 0.271,
+        "roundtrip": 553.794,
+        "select": 6.815,
+        "recheck": 12.688,
+        "assemble": 0.398,
+        "admission": 0.008,
+        "scoring": 0.401,
+        "clips": 0.176,
+        "topk": 0.005
+      },
+      "rechecks": 0,
+      "max_score_error": 0.0
+    },
+    "serial_guarded": {
+      "p95_ms": 413.318,
+      "busy_503": 0,
+      "other_503": 0,
+      "missing_rpc_or_worker": 0,
+      "successful_p95_ms": {
+        "serialize": 0.267,
+        "roundtrip": 402.815,
+        "select": 4.897,
+        "recheck": 5.528,
+        "assemble": 0.193,
+        "admission": 0.008,
+        "scoring": 0.196,
+        "clips": 0.331,
+        "topk": 0.007
+      },
+      "rechecks": 1,
+      "max_score_error": 6.061620211883501e-07
+    },
+    "load_guarded": {
+      "sent": 121,
+      "valid_responses": 119,
+      "duration_s": 60,
+      "ok_rps": 1.9833333333333334,
+      "error_rate": 0.01652892561983471,
+      "dropped_iterations": 0,
+      "http_503": 2,
+      "http_429": 0,
+      "timeouts": 0,
+      "failed_p95_ms": 21,
+      "p50_ms": 252,
+      "p95_ms": 471,
+      "p99_ms": 527,
+      "query_encoding_p95_ms": 430.415,
+      "retrieval_p95_ms": 0.516,
+      "total_p95_ms": 452.131,
+      "cpu_seconds": {
+        "python": 57.929067,
+        "java": 3.57,
+        "mysql": 0.86
+      },
+      "wall_s": 60.37656386700007,
+      "samples_sha256": "81ce3a3ec69ad8b5a2fe734f60e05d7242927e3ade6e0b1e1d3dbc527d6da241",
+      "k6_sha256": "aaad779909f617a0cfa8612d13be3ba29227fd9ecdedc0b2ab95b337c705cc85",
+      "busy_503": 2,
+      "other_503": 0,
+      "missing_rpc_or_worker": 0,
+      "successful_p95_ms": {
+        "serialize": 0.259,
+        "roundtrip": 435.008,
+        "select": 9.894,
+        "recheck": 9.147,
+        "assemble": 0.156,
+        "admission": 0.009,
+        "scoring": 0.206,
+        "clips": 0.227,
+        "topk": 0.007
+      },
+      "rechecks": 2,
+      "max_score_error": 6.061620211883501e-07
+    },
+    "load_fixed": {
+      "sent": 121,
+      "valid_responses": 91,
+      "duration_s": 60,
+      "ok_rps": 1.5166666666666666,
+      "error_rate": 0.24793388429752067,
+      "dropped_iterations": 0,
+      "http_503": 30,
+      "http_429": 0,
+      "timeouts": 0,
+      "failed_p95_ms": 33,
+      "p50_ms": 488,
+      "p95_ms": 587,
+      "p99_ms": 678,
+      "query_encoding_p95_ms": 569.538,
+      "retrieval_p95_ms": 0.428,
+      "total_p95_ms": 581.365,
+      "cpu_seconds": {
+        "python": 84.073154,
+        "java": 3.51,
+        "mysql": 0.87
+      },
+      "wall_s": 60.497858163000046,
+      "samples_sha256": "ab8f6409c6951c6fa3d401fc412913d9b9f15f875822d6b0ed9c9a86570ac740",
+      "k6_sha256": "b66ff730bbe32f14eac8642a5199acf557cb04747ea9b0d581dbd4e975f5222b",
+      "busy_503": 30,
+      "other_503": 0,
+      "missing_rpc_or_worker": 0,
+      "successful_p95_ms": {
+        "serialize": 0.229,
+        "roundtrip": 573.732,
+        "select": 9.399,
+        "recheck": 7.322,
+        "assemble": 0.104,
+        "admission": 0.007,
+        "scoring": 0.182,
+        "clips": 0.191,
+        "topk": 0.005
+      },
+      "rechecks": 0,
+      "max_score_error": 0.0
+    }
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "packages": {
+      "numpy": "1.26.4",
+      "soundfile": "0.13.1",
+      "librosa": "0.11.0",
+      "soxr": "1.1.0",
+      "torch": "2.6.0+cpu",
+      "torchaudio": "2.6.0+cpu",
+      "torchvision": "0.21.0+cpu",
+      "transformers": "4.51.3",
+      "laion-clap": "1.1.7"
+    },
+    "working_tree_dirty": false
+  },
+  "rows_sha256": "39f775b0375d23930e3e71e311448f1a774521634676f69ab93a90d5bc79bfb5",
+  "bank_sha256": "7d355e704c34384d993a0c8c4e27ed99b07177b670205f7d21749ac765222d67",
+  "plan_sha256": "f27d08b328c4cb5a99a82a033d26ca078037972b9deee7df5f551c50637a399c",
+  "index_version": "mus071-real-01",
+  "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1",
+  "manifest_sha256": "ab8ac0f95ab7ced79608f9ee9a09080f18fd1b553fa22919f78cb89aa610b949",
+  "feature_sha256": "b435475058b8dc1c2090ff3c4e443c65362565dedb8e1e7695033d2a3fbda666",
+  "private_logs": {
+    "java.log": "66a9ea02ead6d23dd7da1e3b422fde282e1ce54a206fc1836e5cbca8cd7dc067",
+    "worker.log": "20911e51ece5295d7b7c87cf904387f05835c938c37df857ea547b11a3705a56"
+  },
+  "build": {
+    "status": "built_real_audio_index",
+    "engine_kind": "clap_identity",
+    "index_version": "mus071-real-01",
+    "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1",
+    "tracks": 2,
+    "segments": 74,
+    "manifest_sha256": "ab8ac0f95ab7ced79608f9ee9a09080f18fd1b553fa22919f78cb89aa610b949",
+    "feature_sha256": "b435475058b8dc1c2090ff3c4e443c65362565dedb8e1e7695033d2a3fbda666",
+    "build_proof_sha256": "49b176de43046931dca0751cb26efca70840c5f8bc59c1fa666b801f805bd145",
+    "elapsed_ms": 68411.19914499996
+  },
+  "identity": {
+    "checkpoint_revision": "b3708341862f581175dba5c356a4ebf74a9b6651",
+    "roberta_revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+    "checkpoint_sha256": "fae3e9c087f2909c28a09dc31c8dfcdacbc42ba44c70e972b58c1bd1caf6dedd",
+    "source_sha": "7244cf673e778b487d46081ab92f4f1b3741a20a",
+    "catalog_sha256": "cc13d31d7e11a799325059ddae451148da6f5de71c52a8498608f13a2505f5f1",
+    "preprocessing_version": "discovery-soundfile-eof-soxr_hq-mono48k-zero10s-hop5s-v1"
+  },
+  "tools_sha256": {
+    "aio.deb": "d1476e4beab3d85f8a7d31de94c27472711ed3ef399ce70708e24b259426125b",
+    "jdk.tar.gz": "d8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c",
+    "k6.tar.gz": "49b1072c29d3682a1ea2ec98df9d17f2bd1cfabb27c1c5e01050766848925c74",
+    "mecab.deb": "8c2808eca41dec4ce98a2660c85a84b09dcf4777990cbfb4ad739b624835e3ff",
+    "mysql-community-client-core.deb": "9c7e3064709b537c9acb64ffb17c491e764a766526705dedca81cd7ecf249a3e",
+    "mysql-community-client-plugins.deb": "fd6704020d38a1089868aece1b835e0f62e2c9df7dd06c57bed0ef305a48668f",
+    "mysql-community-server-core.deb": "044382821e4e9d00e20f946d252cfadae593f69f0e10e1ad25a453963fb728a9"
+  },
+  "environment": {
+    "java": "Corretto 17.0.21.1+2",
+    "mysql": "8.0.46",
+    "k6": "0.57.0",
+    "cpu": "AMD EPYC 9V74",
+    "visible_cpus": 9,
+    "torch_threads": 2,
+    "openblas_threads": 1
+  },
+  "private_summary_sha256": "aa540f8c22e68ca71b6c342d76e62a71b2c68a42bb18a6da1cc861d52c5c1820"
+}

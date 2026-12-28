@@ -2,6 +2,8 @@
 
 **当前状态（2026-12-27 America/Chicago）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 暂停。当前分支 `codex/MUS-071-encoding-cache`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。[MUS-070 首轮基准](docs/verification/MUS-070.md) 出现 503；[CP2 归因与复现](docs/verification/MUS-070-CP2.md) 记录：同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。合成 70k 窗口只测检索阶段，正式容量与语义质量仍待验证；用户决定最终合并。
 
+[MUS-071 CP5 混合查询实测](docs/verification/MUS-071-CP5.md)：两首开发录音、74 窗，90 对六语言串行 Java p95 570.920 → 413.318 ms，结果顺序及区间一致。同机 2 RPS 各 60 秒，固定与去填充加复核分别成功 91/121、119/121，busy 503 为 30、2，成功 p95 587、471 ms；Python CPU 时间 84.073、57.929 秒。仍未达 300 ms，保持默认关闭。
+
 [MUS-071 CP4 多语言和近分复核](docs/verification/MUS-071-CP4.md)：真实 CLAP 六种语言 90 对，纯编码 p95 566.228 → 439.899 ms，长输入去填充后仍为 458.199 ms。12 次超限全部拒绝。真实两曲、合成 70k 窗及刻意构造的近分组，双模式保护后共 540 次对照无排序或时间差异；仅构造组无保护时各有 83/90 换序。默认关闭去填充；未测复核后的端到端延迟或语义质量。
 
 [MUS-071 CP3 首次查询优化](docs/verification/MUS-071-CP3.md)：真实 worker 可选 `--trim-text-padding`，默认关闭。两首开发录音、74 个片段，缓存及等待关闭。200 条短描述配对 Java p95 449.451 → 101.008 ms；含边界和中文共 207 对，排名和片段区间一致。同机 k6 2 RPS 各 60s，固定长度成功 107/121（14 次 busy）、去填充 121/121，成功 p95 571 → 115 ms。仅限本轮短输入，不代表正式容量。

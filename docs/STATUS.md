@@ -4,7 +4,8 @@
 
 ## 当前 B 检查点与交付
 
-- **MUS-071 / B / CP5 in_progress**：codex/MUS-071-encoding-cache，base 6594b367552546de256483ba514652a2867444c0，前 B feed 9eaf0d5b4e165a84e64a72cb389288c756a8e0f6，ack A 45b366229170f3af00456ba96fbada5946e5f61e。限 bench/discovery、B 私有恢复脚本、README、STATUS、B latest、verification/MUS-071-CP5*。使用实际 Java/MySQL/CLAP，对比固定长度与带近分复核的去填充，按相同长短输入核对顺序/区间、分数误差 ≤1e-5、请求 ID、成功与失败、复核次数、进程 CPU 和延迟；缓存、等待关闭。无 API、索引格式、依赖、数据库结构或 UI 改动。
+- **MUS-071 / B / CP5 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 6594b367552546de256483ba514652a2867444c0，前 B feed 9eaf0d5b4e165a84e64a72cb389288c756a8e0f6，ack A 45b366229170f3af00456ba96fbada5946e5f61e。限 bench/discovery、B 私有恢复脚本、README、STATUS、B latest、verification/MUS-071-CP5*。使用实际 Java/MySQL/CLAP，对比固定长度与带近分复核的去填充，按相同长短输入核对顺序/区间、分数误差 ≤1e-5、请求 ID、成功与失败、复核次数、进程 CPU 和延迟；缓存、等待关闭。无 API、索引格式、依赖、数据库结构或 UI 改动。
+- **071 CP5 实测：** [报告与命令](verification/MUS-071-CP5.md) / [JSON](verification/MUS-071-CP5.json) / [逐次](verification/MUS-071-CP5.csv)。实现及重建 7244cf6。两首开发录音、74 窗，90 对六语言串行 Java p95 570.920 → 413.318 ms，结果顺序及区间一致。同机 2 RPS 各 60 秒，固定与去填充加复核分别成功 91/121、119/121，busy 503 为 30、2，成功 p95 587、471 ms；Python CPU 时间 84.073、57.929 秒。仍未达 300 ms，保持默认关闭。 下一步对照有限等待对长短混合的拒绝与延迟影响，补 070 真实扩库长测。发布核对后释放 CP5 实施文件，B 保留唯一台账。
 
 - **MUS-071 / B / CP4 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base a3022fd59487aa8c398da2dd71ae6b73795a8530，前 B feed cc4524ec8e4207961dad474f0785a88148aa8d24，ack A 45b366229170f3af00456ba96fbada5946e5f61e。CP4 限 discovery_index、discovery_cache、scripts/test_discovery*、bench/discovery、README、CONTRACTS、STATUS、B latest 及 verification/MUS-071-CP4*。真实离线 CLAP 固定 CPU FP32；多语言输入非填充 token 必须完整、超限拒绝。向量分量/余弦及分数误差上限 1e-5，保护后双模式歌曲与片段顺序/区间零差异。另用合成近分夹具验证回退、缓存和权限，不以构造样本估计实际频率。不改 Java/Vue、浏览器 API、数据库、模型、索引和依赖。
 - **071 CP4 实测：** [报告与命令](verification/MUS-071-CP4.md) / [JSON](verification/MUS-071-CP4.json) / [配对](verification/MUS-071-CP4.csv)。实现 c6e6280，驱动 4d3a14f。真实 CLAP 六种语言 90 对，纯编码 p95 566.228 → 439.899 ms，长输入去填充后仍为 458.199 ms。12 次超限全部拒绝。真实两曲、合成 70k 窗及刻意构造的近分组，双模式保护后共 540 次对照无排序或时间差异；仅构造组无保护时各有 83/90 换序。默认关闭去填充；未测复核后的端到端延迟或语义质量。 下一步验证带复核的长短混合 HTTP 成本及 070 扩库长测。发布核对后释放 CP4 实施文件，B 保留唯一台账。
@@ -46,7 +47,7 @@
 | MUS-067-B 接管与首闭环 | in_progress / B（CP1 review） | 接管持续有效；本阶段代码和合成证据交付，用户决定最终合并 |
 | MUS-068 真实 identity 在线索引与复验 | review / B（Python真实链路通过） | 固定A/2首/74片段/真实HTTP与严格失败保护通过；Java/Vue实模整链路和质量不外推 |
 | MUS-069 真实资源ID与Java/Vue整链路 | review / B | 真实上传审核、ID 绑定、双模式、试听和权限撤回通过，详见上方 069 |
-| MUS-071 文本编码与并发性能 | in_progress / B | CP4 多语言与近分复核通过；待长短混合端到端压测及真实扩库，保持可选项默认关闭 |
+| MUS-071 文本编码与并发性能 | in_progress / B | CP5 已测混合 HTTP、复核与 CPU；待有限等待对照及真实扩库，保持可选项默认关闭 |
 | MUS-070 规模与性能基线 | in_progress / B | CP2 已测低档、记录阶段耗时及真实 busy；仍缺扩库和独立压力机三轮基线 |
 | 训练扩展 / MusicCaps | blocked / B 后续协调 | 20个公开metadata可读不等于权利/音频可用；训练就绪0，维持identity与原评测隔离 |
 
