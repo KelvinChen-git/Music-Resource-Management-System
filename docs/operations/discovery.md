@@ -25,6 +25,8 @@ python3.12 -m venv .venv
 .venv/bin/python scripts/ci_checks.py python
 ```
 
+托管 synthetic 使用 `python scripts/ci_discovery.py --compose`。它要求 Docker Compose v2 和本机 MySQL 客户端，使用[已有模板](../../compose.dev.yml)的 MySQL 8.0.41 镜像。每次创建随机命名的独立项目，绑定 127.0.0.1:3308。脚本以生成的开发账号验证 TCP 登录，确认空库后才初始化。完成或异常退出时清理该项目的容器与卷。私有部署和默认本机流程继续使用原生 MySQL。
+
 在另一个一次性 checkout 先按前文执行 setup、Maven 和 Web 构建，再执行下列命令，Python 虚拟环境只需 numpy 1.26.4。必须先确认 Chrome **实际二进制**可执行。合成浏览器夹具默认使用无沙箱模式，限临时隔离环境和本地页面。
 
 ```bash
@@ -63,6 +65,29 @@ P="$PWD/.local/b/mus068/venv/bin/python"
 ```
 
 live 核对回环 3308、8091、8081、5174 与 Nginx /live 204；ready 复核制品并从 5174 登录、鉴权搜索、双模式、内容、片段时间、Range 206、匿名 401 以及上传目录拒绝。成功仅输出 ok。就绪请求有真实模型开销。静态入口为 http://127.0.0.1:5174/music；worker 和 MySQL 不对外。非零退出查看当前 run 下的私有日志。只经 Nginx 使用 /api，禁止静态映射上传目录。
+
+## 发布后检查与告警
+
+在同一台私有主机执行以下命令。以发布计划指定的目标名为准。若发布 r2 时自动恢复了健康的 r1，检查 r2 会报 `target`。从当前指针推导目标名会漏掉这类失败。
+
+```bash
+P="$PWD/.local/b/mus068/venv/bin/python"
+"$P" deploy/linux/monitor.py r2
+# 可选示例，按两种模式各测 10 次，任一模式的 p95 超过指定毫秒数即告警
+"$P" deploy/linux/monitor.py r2 --rounds 10 --timeout 120 --max-p95-ms 500
+```
+
+命令只读当前部署，一次输出一行 `sonora-deployment-check-v1` JSON。退出码 0 表示检查通过，1 表示检查失败或超过显式延迟阈值，2 表示参数错误。默认每种模式一次、总时限 90 秒、无延迟门槛。每次最多 30 轮。每轮会触发两次真实模型搜索和相应媒体检查，需计入运行负载。
+
+| 告警阶段 | 核查项 |
+|---|---|
+| `pointer`、`target`、`bundle` | 当前指针、指定发布记录、JAR、静态文件、索引与绑定 |
+| `live`、`static`、`login`、`anonymous_search` | 监听端口、页面内容、上传目录隔离、探针账号与匿名拒绝 |
+| `search`、`results`、`clip`、`media` | 查询状态、模式、模型及索引版本、可见结果、片段、Range 与匿名媒体拒绝 |
+| `pointer_changed` | 探测期间发生切换，等发布稳定后重查 |
+| `latency` | 按模式检查搜索 HTTP 往返时间，排查同机负载和 worker 日志 |
+
+`search` 按 segment 和 whole_track 给出已验证次数与最近秩 p50/p95/p99（毫秒，三位小数）。计时仅含登录后的一次搜索请求与响应读取。该次结果和媒体全部通过才计入。首个功能错误会结束采样，已完成的样本保留，空样本为 null。发现发布切换时丢弃该轮报告的性能结论。`search_http` 指查询响应，503 的具体原因需另查 worker。单次结果只反映固定探针，实际流量与容量需另测。调用方可依据退出码和 `alerts` 告警，工具本身不发送外部通知。
 
 ## 受控维护
 

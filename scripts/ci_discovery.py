@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -84,12 +85,21 @@ def main():
         with stack(WORK/'services', java, os.environ.get('NGINX', '/usr/sbin/nginx'), JAR,
                    ROOT/'web/dist', fixture/'index/manifest.json', meta, fixture=True):
             report = discovery_smoke.run('b', mysql.mysql, state, WORK/'api.json')
+            print(json.dumps({'api_checks': report['checks']}), flush=True)
+            browser_path = WORK/'browser/browser.json'
             with (WORK/'browser.log').open('x') as log:
-                subprocess.run([shutil.which('node'), ROOT/'scripts/discovery_browser.cjs',
-                                '--state', state, '--output', WORK/'browser', '--mysql', mysql.mysql,
-                                '--browser', os.environ['BROWSER'], '--playwright-module', os.environ['PW_MODULE']],
-                               check=True, stdout=log, stderr=subprocess.STDOUT, timeout=150)
-            browser = json.loads((WORK/'browser/browser.json').read_text())
+                result = subprocess.run([shutil.which('node'), ROOT/'scripts/discovery_browser.cjs',
+                                         '--state', state, '--output', WORK/'browser', '--mysql', mysql.mysql,
+                                         '--browser', os.environ['BROWSER'], '--playwright-module', os.environ['PW_MODULE']],
+                                        stdout=log, stderr=subprocess.STDOUT, timeout=150)
+            if result.returncode:
+                # The private log may contain the page and account data. Expose only counts and source lines.
+                evidence = json.loads(browser_path.read_bytes()) if browser_path.exists() else {}
+                lines = re.findall(r'discovery_browser\.cjs:(\d+):', str(evidence.get('pageErrors', [])))
+                print(json.dumps({'checks_started': len(evidence.get('checks', [])),
+                                  'script_lines': lines, 'browser_exit': result.returncode}), flush=True)
+                result.check_returncode()
+            browser = json.loads(browser_path.read_bytes())
             if not (report['checks'] and browser['checks'] and all(c['passed'] for c in browser['checks'])):
                 raise RuntimeError('Empty or failing integration checks')
     for port in (3308, 8091, 8081, 5174):
