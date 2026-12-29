@@ -35,6 +35,8 @@ def environment(**values):
 
 @contextmanager
 def server(run, name, command, number, *, cwd=ROOT, **settings):
+    with socket.socket() as probe:
+        probe.bind((HOST, number))  # Never adopt an already running service.
     with (run / (name + '.log')).open('x') as log:
         process = subprocess.Popen(command, cwd=cwd, env=environment(**settings),
                                    stdout=log, stderr=subprocess.STDOUT)
@@ -52,6 +54,9 @@ def server(run, name, command, number, *, cwd=ROOT, **settings):
             if process.poll() is None:
                 process.terminate()
                 process.wait(timeout=45)
+            with socket.socket() as probe:
+                probe.settimeout(1)
+                require(probe.connect_ex((HOST, number)) != 0, name + ' still listening')
 
 
 @contextmanager
@@ -159,7 +164,7 @@ def bind(run, sql, api, users):
         fid = track_id(str(result['id']))
         api('/music-resources/metadata?fileId=' + fid, owner['token'],
             dict(title=proof['title'], artist=proof['artist'], album='MUS075', tagIds=[]))
-        # The metadata API has no music ID in its response. Bind against the fresh upload.
+        # Check the physical upload and its pending DB row before the admin request.
         row = sql(f"""SELECT m.musicid,f.file_path FROM file_upload f
             JOIN music_resources m ON f.file_path=m.file_path AND f.owner_user_id=m.userid
             WHERE f.id={fid} AND f.owner_user_id={owner['uid']} AND f.deleted=0 AND f.status=1

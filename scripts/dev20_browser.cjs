@@ -1,0 +1,120 @@
+// Private A development drill. Credentials arrive on stdin and stay out of logs.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const { chromium } = require('../.local/a/mus075/tools/node_modules/playwright-core')
+const cfg = JSON.parse(fs.readFileSync(0, 'utf8'))
+assert(Number.isInteger(cfg.port) && cfg.port > 0 && cfg.port <= 65535)
+const origin = 'http://127.0.0.1:' + cfg.port
+const checks = []
+let browser
+let stage = 'launch'
+async function main() {
+  browser = await chromium.launch({ executablePath: cfg.browser, headless: true })
+  const page = await browser.newPage({viewport:{width:1440,height:1000}})
+  const issues = []
+  page.setDefaultTimeout(12000)
+  page.on('pageerror', () => issues.push('page error'))
+  page.on('request', r => {
+    const u = new URL(r.url())
+    if (u.pathname.startsWith('/api/discovery/') && (u.origin !== origin ||
+      !r.headers().authorization || [...u.searchParams.keys()].some(k => !['content_md5','content_sha256'].includes(k)))) {
+      issues.push('unexpected request')
+    }
+  })
+  stage = 'login'
+  await page.goto(origin + '/music')
+  await page.getByPlaceholder('Enter your email').fill(cfg.reader.email)
+  await page.getByPlaceholder('Enter your password').fill(cfg.reader.password)
+  await page.getByRole('button', {name:'Login', exact:true}).click()
+  const panel = page.locator('.discovery-panel')
+  await panel.waitFor()
+  async function search(mode, omitted) {
+    stage = mode
+    await panel.getByLabel('音乐描述',{exact:true}).fill(cfg.text)
+    await panel.getByLabel('检索方式',{exact:true}).selectOption(mode)
+    const response = page.waitForResponse(r => r.url() === origin + '/api/discovery/search')
+    await panel.getByRole('button',{name:'查找片段',exact:true}).click()
+    const {data} = await (await response).json()
+    assert.equal(data.engine_kind,'clap_identity')
+    assert.equal(data.model_version,cfg.model)
+    assert.equal(data.index_version,cfg.version)
+    assert.equal(data.retrieval_mode,mode)
+    const expected = cfg.orders[mode].filter(id => id !== omitted).slice(0,10)
+    assert.deepEqual(data.results.map(r => r.track_id),expected)
+    await page.waitForFunction(titles => {
+      const rendered = [...document.querySelectorAll('.discovery-track strong')].map(n => n.textContent)
+      return rendered.length === titles.length && titles.every((title, i) => title === rendered[i])
+    },data.results.map(r => r.title))
+    await panel.locator('.discovery-result').nth(9).waitFor()
+    assert.deepEqual(await panel.locator('.discovery-track strong').allTextContents(),data.results.map(r => r.title))
+    checks.push(mode + (omitted ? ' top ten refilled' : ' top ten'))
+    return data.results
+  }
+  await search('whole_track')
+  const rows = await search('segment')
+  const row = rows[0]
+  const index = row.segments.findIndex(s => s.start_ms > 0 && s.end_ms - s.start_ms >= 5000)
+  assert(index >= 0)
+  const clip = row.segments[index]
+  const toggle = page.locator('.player .big-play')
+  const audio = panel.locator('audio')
+  const media = () => page.waitForResponse(r => r.url() === origin + row.preview_url)
+  async function play() {
+    stage = 'play'
+    const response = media()
+    await panel.locator('.discovery-result').first().locator('.discovery-clips button').nth(index).click()
+    assert.equal((await response).status(),200)
+    await page.waitForFunction(start => {
+      const a = document.querySelector('.discovery-panel audio')
+      return !a.paused && a.currentTime > start + .04
+    },clip.start_ms / 1000)
+    assert.equal(await page.locator('.player .now-title').innerText(),row.title)
+    assert.equal(await page.locator('audio').evaluateAll(list => list.filter(a => !a.paused).length),1)
+  }
+  await play()
+  checks.push('exclusive playback and footer title')
+  stage = 'seek'
+  const slider = page.getByRole('slider',{name:'播放进度',exact:true})
+  const box = await slider.boundingBox()
+  await slider.click({position:{x:box.width / 2,y:box.height / 2}})
+  const midpoint = (clip.start_ms + clip.end_ms) / 2
+  await page.waitForFunction(mid => Math.abs(document.querySelector('.discovery-panel audio').currentTime*1000-mid)<600,midpoint)
+  checks.push('seek into clip')
+  await toggle.click()
+  assert(await audio.evaluate(a => a.paused))
+  async function moderate(action) {
+    const result = await page.request.post(origin + '/api/music-resources/' + row.track_id + '/' + action,
+      {headers:{Authorization:'Bearer ' + cfg.admin},data:{},maxRedirects:0})
+    assert.equal(result.status(),200)
+    assert.equal((await result.json()).data,true)
+  }
+  stage = 'withdraw'
+  await moderate('reject')
+  try {
+    const denied = media()
+    await toggle.click()
+    assert.equal((await denied).status(),404)
+    await page.locator('.player-error').waitFor()
+    assert(await audio.evaluate(a => a.paused && !a.getAttribute('src')))
+    checks.push('withdrawn resume denied and audio released')
+    await search('segment',row.track_id)
+  } finally {
+    await moderate('approve')
+  }
+  await search('segment')
+  await play()
+  checks.push('restored playback')
+  stage = 'logout'
+  await page.getByRole('button',{name:'账户菜单',exact:true}).click()
+  await page.getByText('退出登录',{exact:true}).click()
+  await page.getByPlaceholder('Enter your email').waitFor()
+  assert.equal(await page.locator('audio,.discovery-result').count(),0)
+  assert(await page.evaluate(()=>!localStorage.getItem('token') && !sessionStorage.getItem('token')))
+  assert.deepEqual(issues,[])
+  checks.push('logout cleared player, results and token')
+  process.stdout.write(JSON.stringify({passed:true,checks}))
+}
+main().catch(e => {
+  console.error(stage,e.name,e.stack?.split('\n').find(line => line.includes('dev20_browser.cjs:')))
+  process.exitCode = 1
+}).finally(async()=>{if(browser) await browser.close()})
