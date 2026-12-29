@@ -1,7 +1,10 @@
 """Disposable Linux integration test. No live asset, existing DB or deployment input."""
+import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 import subprocess
 import sys
@@ -15,7 +18,46 @@ sys.path.insert(0, str(ROOT/'deploy/linux'))
 from runtime import stack
 
 
+@contextmanager
+def database(mysql, cfg, compose):
+    if not compose:
+        init = WORK/'init'
+        init.mkdir()
+        mysql.initialize(init, cfg)
+        with mysql.start(WORK):
+            yield
+        return
+
+    baseline.free_port(3308)
+    project = 'sonora-ci-' + secrets.token_hex(12)
+    command = ['docker', 'compose', '--project-name', project,
+               '--env-file', str(SLOT/'compose.env'), '--file', str(ROOT/'compose.dev.yml')]
+    # Pin all Compose substitutions to this validated slot, even in a sourced shell.
+    env = {**os.environ, **{k: v for k, v in cfg.items() if k.startswith('MUSIC_DB_')}}
+    try:
+        subprocess.run([*command, 'up', '--wait', '--wait-timeout', '120', 'mysql'], env=env, check=True)
+        # The image can answer a local socket health check during its first-time setup.
+        query = dev.database_query('b', mysql.mysql)
+        deadline = time.monotonic() + 60
+        while True:
+            try:
+                if query('SELECT 1') == '1':
+                    break
+            except subprocess.CalledProcessError:
+                pass
+            if time.monotonic() >= deadline:
+                raise RuntimeError('Fresh CI MySQL did not accept the slot login')
+            time.sleep(1)
+        dev.init_db('b', mysql.mysql)
+        yield
+    finally:
+        subprocess.run([*command, 'down', '--volumes', '--timeout', '15'], env=env, check=True)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--compose', action='store_true', help='Use a disposable Compose MySQL project')
+    args = parser.parse_args()
     os.umask(0o077)
     start = time.monotonic()
     if any(path.is_symlink() for path in (ROOT/'.local', SLOT)) or WORK.exists() or (SLOT/'mus068').exists():
@@ -34,11 +76,8 @@ def main():
         raise RuntimeError('Package with scripts/maven_local.py first')
     os.environ['LD_LIBRARY_PATH'] = mysql.env['LD_LIBRARY_PATH']
     WORK.mkdir(mode=0o700)
-    init = WORK/'init'
-    init.mkdir()
-    mysql.initialize(init, cfg)
     fixture = WORK/'fixture'
-    with mysql.start(WORK):
+    with database(mysql, cfg, args.compose):
         discovery_fixture.prepare('b', mysql.mysql, fixture, java, bcrypt)
         state = fixture/'state.json'
         meta = json.loads(state.read_text())
