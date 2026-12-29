@@ -2,10 +2,11 @@
 
 ## MUS-074-A · 部署检查与监控增量
 
-- 按用户本次“读取 B 的交接报告，继续开发”指示，A 在独立分支 `codex/MUS-074-a-monitoring` 提供可审核增量。任务状态 in_progress，集成与唯一 STATUS 仍由 B 负责，原转交记录见下。无新角色移交。
+- 按用户本次“读取 B 的交接报告，继续开发”指示，A 在独立分支 `codex/MUS-074-a-monitoring` 提供可审核增量。任务状态 review，集成与唯一 STATUS 仍由 B 负责，原转交记录见下。无新角色移交。
 - ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。基线为 B 的 `codex/MUS-073-linux-ci` @ `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。已比对两份报告与摘要。
 - 范围为 Linux 目标发布检查、双模式探针耗时与告警、相关测试和 CI 空库验证。交付 SHA 取本次 A handoff.json 的 source_sha。无公开 API、模型、UI 或库表变更。
-- 本机 Python 85 项通过，真实 Linux 模型部署待复验。B 的托管验证 [52422742622](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52422742622) 中 verify 成功，synthetic 在 mysqld 初始化失败。独立 Compose 测试库在 [fb83316](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52424819252) 初始化及 API 测试成功，浏览器子进程失败，清理完成。改用 073 本地验证的 Chromium 140 并增加脱敏失败定位，等待复验。
+- 实现 `3216247`，独立 Compose 空库 `fb83316`，浏览器与诊断 `85c35dd42852c945f04a447066b495d1687fbb67`。本机 Python 85 项通过。[GitHub 托管复验](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52425236900) 通过 Java 345、Node 89、Python 85、合成 API 43、浏览器 14 项和打包，确认清理。此前 mysqld 初始化、浏览器子进程失败和复现命令见[报告](../../verification/MUS-074-A.md)。
+- 下一步由 B 在私有 Linux 发布环境复验目标版本与回退告警。A 本机缺 B 的发布指针和真实部署，当前通过的回环与合成验证不证明真实模型的延迟或业务容量。使用[操作手册](../../operations/discovery.md#发布后检查与告警)中的 monitor.py，按发布计划传目标名。交付后释放本增量文件，未推送或合并 main。
 
 ## 历史移交 · MUS-067-B
 
