@@ -1,9 +1,9 @@
 {
   "schema": "music-handoff-v1",
   "account": "a",
-  "published_at": "2026-12-29T01:30:51.017216+00:00",
+  "published_at": "2026-12-29T05:46:44.236947+00:00",
   "source_branch": "codex/MUS-074-a-monitoring",
-  "source_sha": "22e8ec5559eb673f2ddbdb6ff760e72540072f56",
+  "source_sha": "56f6bb84ba3095e3fca41194e146480a307ee139",
   "report_path": "docs/collaboration/account-a/latest.md",
-  "report_sha256": "fd42a2df4ab9e9c5ec38493f0749692c84a3f7984622d071e19e7b3abe075301"
+  "report_sha256": "5b5bb5b22e96d36992ed1f5a494d71c164ade87480c1ff01949a8bd13d11e444"
 }
