@@ -3,7 +3,8 @@ package com.taffy.music.discovery;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
 
-public record DiscoveryQuery(String text, String mode, int topK, Long categoryId, List<Long> tagIds, boolean allTags) {
+public record DiscoveryQuery(String text, Long referenceTrackId, String mode, int topK,
+                             Long categoryId, List<Long> tagIds, boolean allTags) {
     public static void fields(JsonNode node, Set<String> required, Set<String> optional) {
         if (node == null || !node.isObject()) throw DiscoveryException.invalid();
         Set<String> actual = new HashSet<>();
@@ -23,10 +24,20 @@ public record DiscoveryQuery(String text, String mode, int topK, Long categoryId
     public static DiscoveryQuery parse(JsonNode body) {
         fields(body, Set.of("query"), Set.of("filters", "retrieval_mode", "top_k"));
         JsonNode query = body.get("query");
-        fields(query, Set.of("kind", "text"), Set.of());
-        if (!"text".equals(string(query.get("kind")))) throw DiscoveryException.invalid();
-        String text = string(query.get("text")).strip();
-        if (text.isEmpty() || text.codePointCount(0, text.length()) > 1000) throw DiscoveryException.invalid();
+        String text = null;
+        Long reference = null;
+        switch (string(query.get("kind"))) {
+            case "text" -> {
+                fields(query, Set.of("kind", "text"), Set.of());
+                text = string(query.get("text")).strip();
+                if (text.isEmpty() || text.codePointCount(0, text.length()) > 1000) throw DiscoveryException.invalid();
+            }
+            case "audio" -> {
+                fields(query, Set.of("kind", "reference_track_id"), Set.of());
+                reference = id(string(query.get("reference_track_id")));
+            }
+            default -> throw DiscoveryException.invalid();
+        }
         String mode = body.has("retrieval_mode") ? string(body.get("retrieval_mode")) : "segment";
         if (!Set.of("segment", "whole_track").contains(mode)) throw DiscoveryException.invalid();
         int top = 10;
@@ -52,6 +63,6 @@ public record DiscoveryQuery(String text, String mode, int topK, Long categoryId
                 all = match.equals("all");
             }
         }
-        return new DiscoveryQuery(text, mode, top, category, List.copyOf(tags), all);
+        return new DiscoveryQuery(text, reference, mode, top, category, List.copyOf(tags), all);
     }
 }

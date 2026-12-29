@@ -111,9 +111,11 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admissi
                 require(0 < length <= 2 * 1024 * 1024, 'Request exceeds worker limit', 413, 'request_too_large')
                 raw = self.rfile.read(length)
                 require(len(raw) == length, 'Incomplete request')
-                result = index.search(strict_json(raw), encoder, trace=self.trace)
+                body = strict_json(raw)
+                result = index.search(body, encoder, trace=self.trace)
                 if self.trace is not None and self.trace['allowed']:
-                    self.trace['text_cache'] = ('hit' if encoder.last_hit else 'miss') if text_cache_size else 'off'
+                    cached = text_cache_size and 'query_text' in body
+                    self.trace['text_cache'] = ('hit' if encoder.last_hit else 'miss') if cached else 'off'
                 self.reply(200, result)
             except DiscoveryError as error:
                 self.reply(error.status, {'error_type': error.kind, 'message': error.message})

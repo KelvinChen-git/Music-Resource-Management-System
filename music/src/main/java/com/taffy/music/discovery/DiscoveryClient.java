@@ -48,6 +48,9 @@ public class DiscoveryClient {
                 JsonNode data = json.readTree(raw);
                 TRACE.debug("discovery_rpc id={} status={} serialize_ns={} roundtrip_ns={}",
                         id, response.statusCode(), sent - started, System.nanoTime() - sent);
+                if (response.statusCode() == 409 && data != null && body.has("reference_track")
+                        && "reference_unavailable".equals(data.path("error_type").asText()))
+                    throw new DiscoveryException(409, "reference_unavailable", "参考歌曲尚未索引或内容已变化，请稍后再试");
                 if (response.statusCode() == 400 && data != null && "query_tokens_exceeded".equals(data.path("error_type").asText()))
                     throw new DiscoveryException(400, "query_tokens_exceeded", "完整描述超过256个模型token，请缩短描述");
                 if (response.statusCode() == 503 && data != null && "fixture_query_unavailable".equals(data.path("error_type").asText()))

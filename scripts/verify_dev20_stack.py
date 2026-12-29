@@ -17,8 +17,8 @@ BASE = ROOT / '.local/a/mus075'
 ASSETS = ROOT / '.local/a/mus074/dev20'
 
 
-def query(client, token, mode):
-    body = dict(query=QUERY, retrieval_mode=mode, top_k=20)
+def query(client, token, mode, *, source=QUERY):
+    body = dict(query=source, retrieval_mode=mode, top_k=20)
     status, headers, raw = client.request(SEARCH, token, body)
     require(status == 200 and 'no-store' in headers.get('Cache-Control', ''), 'Private search failed')
     value = strict_json(raw)
@@ -26,6 +26,8 @@ def query(client, token, mode):
     require(value['code'] == 200 and data['engine_kind'] == 'clap_identity'
             and data['index_version'] == VERSION and data['model_version'] == MODEL_VERSION
             and data['retrieval_mode'] == mode, 'Unexpected version or engine')
+    if source['kind'] == 'audio':
+        require(data['timings_ms']['query_encoding'] == 0)
     return data['results']
 
 
@@ -96,8 +98,50 @@ def verify(client, users, tracks, index):
     return orders
 
 
-def run_drill(output, browser):
-    require(private_path(output, 'a').parent == BASE and output.name.startswith('run-'))
+def verify_references(client, users, tracks, index):
+    """Compare every returned position and best clip with an independent dot product."""
+    reader, admin = users['reader']['token'], users['admin']['token']
+    windows = {(w['track_id'], w['segment_id'], w['start_ms'], w['end_ms']) for w in index.meta['segments']}
+    orders = {}
+    for tid in index.tracks:
+        source = dict(kind='audio', reference_track_id=tid)
+        vector = index.whole[index.positions[tid]]
+        expected = {r['track_id']: r for r in tracks if r['track_id'] != tid}
+        orders[tid] = {}
+        for mode in ('segment', 'whole_track'):
+            rows = query(client, reader, mode, source=source)
+            check_rows(rows, expected, windows)
+            scores = {}
+            for row in rows:
+                other = row['track_id']
+                best = max(index.indices[other], key=lambda i: float(index.segments[i] @ vector))
+                clip_score = float(index.segments[best] @ vector)
+                score = clip_score if mode == 'segment' else float(index.whole[index.positions[other]] @ vector)
+                scores[other] = score
+                clip = row['segments'][0]
+                require(abs(row['score'] - score) <= 1e-6 and abs(clip['score'] - clip_score) <= 1e-6
+                        and clip['segment_id'] == index.meta['segments'][best]['segment_id'], 'Reference score or clip')
+            order = sorted(scores, key=lambda k: (-scores[k], int(k)))
+            require([r['track_id'] for r in rows] == order)
+            orders[tid][mode] = order[:10]
+    tid = next(iter(orders))
+    body = dict(query=dict(kind='audio', reference_track_id=tid))
+    require(client.request(SEARCH, body=body)[0] == 401)
+    require(client.api(SEARCH, reader, dict(body, filters={'category_id': '999999'}))['results'] == [])
+    path = '/music-resources/' + tid
+    require(client.api(path + '/reject', admin, {}) is True)
+    try:
+        require(client.request(SEARCH, reader, body)[0] == 404)
+        require(client.request(SEARCH, admin, body)[0] == 404)
+    finally:
+        require(client.api(path + '/approve', admin, {}) is True)
+    require(len(client.api(SEARCH, reader, body)['results']) == 10)
+    return orders
+
+
+def run_drill(output, browser, *, reference=False):
+    base = ROOT / '.local/a/mus076' if reference else BASE
+    require(private_path(output, 'a').parent == base and output.name.startswith('run-'))
     require(os.environ.get('HF_HUB_OFFLINE') == os.environ.get('TRANSFORMERS_OFFLINE') == '1'
             and os.environ.get('HF_HUB_CACHE') == str(ASSETS / 'cache'), 'Use the private offline cache')
     run = new_output(output, 'a')
@@ -109,7 +153,7 @@ def run_drill(output, browser):
         music = run / 'bound'
         command = [sys.executable, ROOT / 'scripts/build_discovery_index.py', '--slot', 'a',
                    '--catalog', music / 'catalog.json', '--audio-root', music, *model, '--batch-size', '4',
-                   '--index-version', VERSION, '--job', BASE / 'job', '--output', run / 'index']
+                   '--index-version', VERSION, '--job', base / 'job', '--output', run / 'index']
         with (run / 'build.log').open('x') as log:
             subprocess.run(command, check=True, env=environment(), stdout=log, stderr=subprocess.STDOUT, timeout=600)
         manifest = run / 'index/manifest.json'
@@ -121,13 +165,14 @@ def run_drill(output, browser):
         with server(run, 'worker', args, worker, MUSIC_DISCOVERY_SECRET=secret):
             orders = verify(client, users, tracks, index)
             print('search, range and withdrawal passed', flush=True)
+            references = verify_references(client, users, tracks, index) if reference else None
             web = port()
-            args = ['node', 'node_modules/vite/bin/vite.js', 'preview', '--outDir', BASE / 'dist',
+            args = ['node', 'node_modules/vite/bin/vite.js', 'preview', '--outDir', base / 'dist',
                     '--host', HOST, '--port', str(web), '--strictPort']
             with server(run, 'preview', args, web, cwd=ROOT / 'web',
                         VITE_PROXY_TARGET=f'http://{HOST}:{client.number}', VITE_DEV_PORT=str(web)):
                 config = dict(port=web, browser=str(browser), orders=orders, text=QUERY['text'],
-                              version=VERSION, model=MODEL_VERSION,
+                              version=VERSION, model=MODEL_VERSION, references=references,
                               reader=users['reader']['login'], admin=users['admin']['token'])
                 with (run / 'browser.log').open('x') as log:
                     result = subprocess.run(['node', ROOT / 'scripts/dev20_browser.cjs'],
@@ -137,6 +182,8 @@ def run_drill(output, browser):
                 require(browser_report['passed'] is True)
     report = dict(scope='isolated_dev20', tracks=len(tracks), windows=len(index.meta['segments']),
                   modes=list(orders), range_checks=len(tracks), withdrawal=True, browser=browser_report)
+    if references:
+        report.update(reference_rankings=len(references) * 2, reference_positions=len(references) * 2 * (len(tracks)-1))
     write_json(run / 'result.json', report)
     return report
 
@@ -144,8 +191,9 @@ def run_drill(output, browser):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--reference', action='store_true')
     parser.add_argument('--browser', type=Path,
                         default=Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
     args = parser.parse_args()
     os.umask(0o077)
-    print(json.dumps(run_drill(args.output, args.browser)))
+    print(json.dumps(run_drill(args.output, args.browser, reference=args.reference)))

@@ -11,6 +11,11 @@ const songs=ref([]), total=ref(0), page=ref(1), limit=ref(8), loading=ref(false)
 const layout=ref('grid'), sort=ref('recent'), genre=ref('全部'), collection=ref(null)
 const detail=ref(null), drawer=ref(false), detailLoading=ref(false), detailError=ref('')
 const references=ref([]), catalog=ref([]), referenceError=ref(''), selectedArtist=ref(''), artistQuery=ref('')
+const discovery = ref(null)
+function findSimilar() {
+  drawer.value = false
+  discovery.value?.findSimilar(detail.value.musicid, detail.value.title)
+}
 let requestId=0, detailId=0
 const mode=computed(()=>route.path.slice(1))
 const artistMode=computed(()=>mode.value==='artists')
@@ -75,7 +80,7 @@ onMounted(async()=>{
 <template>
   <section class="pageintro"><div><div class="eyebrow">A SPACE FOR YOUR SOUND</div><h1>{{ titles[0] }}</h1><p>{{ titles[1] }}</p></div><router-link class="upload-btn" to="/upload" aria-label="导入音乐"><Icon name="upload" /><span>导入音乐</span></router-link></section>
   <section class="hero-layout" v-if="!route.query.keyword && !route.query.genre && route.path==='/music'"><div class="hero"><div class="hero-copy"><div class="eyebrow">THE EVENING COLLECTION · VOL. 01</div><h2>音量调低一点，<br>世界慢下来。</h2><p>把忙碌留在门外。<br>让温柔的人声与松弛的节拍，陪你度过这一刻。</p><div class="hero-actions"><button class="primary" @click="playFirst" :disabled="!songs.length"><svg class="icon small" style="fill:currentColor;stroke:none"><use href="#i-play"/></svg>播放精选</button><button class="hero-link" @click="collection?.scrollIntoView({behavior:'smooth'})">浏览曲库<svg class="icon small"><use href="#i-arrow"/></svg></button></div></div><div class="hero-art" aria-hidden="true"><div class="record"></div><div class="sleeve"><div class="circle"></div><div class="hill"></div><div class="hill second"></div><small>SLOWER / SOFTER</small></div></div><div class="hero-bottom"><span></span> CURATED WITH CARE</div></div><div class="feature-stack"><button class="feature" @click="collection?.scrollIntoView({behavior:'smooth'})"><div class="eyebrow">FRESH IN YOUR LIBRARY</div><h3>新声音，刚刚抵达。</h3><p>探索最近添加的音乐</p><svg class="icon"><use href="#i-arrow"/></svg></button><button class="feature alt" @click="router.push('/artists')"><div class="eyebrow">ARTIST SPOTLIGHT</div><h3>熟悉的声音。</h3><p>Post Malone &amp; Drake · 歌曲资料</p><svg class="icon"><use href="#i-arrow"/></svg></button></div></section>
-  <DiscoverySearch v-if="route.path==='/music'" />
+  <DiscoverySearch ref="discovery" v-if="route.path==='/music'" />
   <section ref="collection" class="sonora-collection">
     <div class="section-heading"><h2>{{ titles[2] }} <span class="count-badge">{{ artistMode?2:total }}</span></h2><button class="link" @click="resetFilters">清除筛选</button></div>
     <template v-if="artistMode">
@@ -104,6 +109,8 @@ onMounted(async()=>{
   <footer class="library-footer"><span><b>SONORA</b> &nbsp; 好的音乐，值得被认真收藏。</span><span>封面为原创概念设计</span></footer>
   <el-drawer v-model="drawer" title="歌曲详情" size="min(420px, 100%)">
     <div v-if="detailLoading" role="status" class="hint">正在加载详情…</div><p v-if="detailError" role="alert" class="inline-error">{{detailError}}</p>
-    <template v-if="detail"><div class="drawer-art" v-html="coverFor(detail)"></div><h2>{{detail.title}}</h2><div class="drawer-artist">{{detail.artist||'未知歌手'}}</div><div class="detail-line"><span>专辑</span><span>{{detail.album||'未填写'}}</span></div><div class="detail-line"><span>风格</span><span>{{detail.genre||'未分类'}}</span></div><div class="detail-line"><span>时长</span><span>{{formatTime(durationOf(detail))}}</span></div><div class="detail-line"><span>审核状态</span><span>{{detail.approvalStatus||'—'}}</span></div><div v-if="attribution" class="license">{{attribution.license}} · {{attribution.artist}}<br>原音频未修改<br><a v-if="safeLink(attribution.sourceUrl)" :href="safeLink(attribution.sourceUrl)" target="_blank" rel="noopener noreferrer">来源页面 ↗</a> &nbsp; <a v-if="safeLink(attribution.licenseUrl)" :href="safeLink(attribution.licenseUrl)" target="_blank" rel="noopener noreferrer">查看许可 ↗</a></div><button class="primary" :disabled="player.loading" @click="player.play(detail,songs)"><Icon name="play" />播放歌曲</button><router-link class="detail-manage" to="/manage/music" @click="drawer=false">前往资源管理，编辑歌曲资料 ↗</router-link></template>
+    <template v-if="detail"><div class="drawer-art" v-html="coverFor(detail)"></div><h2>{{detail.title}}</h2><div class="drawer-artist">{{detail.artist||'未知歌手'}}</div><div class="detail-line"><span>专辑</span><span>{{detail.album||'未填写'}}</span></div><div class="detail-line"><span>风格</span><span>{{detail.genre||'未分类'}}</span></div><div class="detail-line"><span>时长</span><span>{{formatTime(durationOf(detail))}}</span></div><div class="detail-line"><span>审核状态</span><span>{{detail.approvalStatus||'—'}}</span></div><div v-if="attribution" class="license">{{attribution.license}} · {{attribution.artist}}<br>原音频未修改<br><a v-if="safeLink(attribution.sourceUrl)" :href="safeLink(attribution.sourceUrl)" target="_blank" rel="noopener noreferrer">来源页面 ↗</a> &nbsp; <a v-if="safeLink(attribution.licenseUrl)" :href="safeLink(attribution.licenseUrl)" target="_blank" rel="noopener noreferrer">查看许可 ↗</a></div><button class="primary" :disabled="player.loading" @click="player.play(detail,songs)"><Icon name="play" />播放歌曲</button>
+      <button v-if="route.path==='/music' && detail.approvalStatus==='approved'" class="secondary" @click="findSimilar">找相似</button>
+      <router-link class="detail-manage" to="/manage/music" @click="drawer=false">前往资源管理，编辑歌曲资料 ↗</router-link></template>
   </el-drawer>
 </template>

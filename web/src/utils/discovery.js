@@ -4,6 +4,12 @@ const fail = () => { throw new Error('检索结果格式无效，请刷新后重
 const hash = (value, size) => typeof value === 'string' && new RegExp(`^[a-f0-9]{${size}}$`).test(value)
 const score = value => Number.isFinite(value) && Math.abs(value) <= 1.00001
 
+export function referenceQuery(id) {
+  // Legacy library responses may still carry numeric IDs. Never round a Long.
+  if (Number.isSafeInteger(id)) id = String(id)
+  return { kind: 'audio', reference_track_id: reviewId(id) }
+}
+
 export function discoveryMediaUrl(row) {
   reviewId(row.track_id)
   if (!hash(row.content_md5, 32) || !hash(row.content_sha256, 64)) fail()

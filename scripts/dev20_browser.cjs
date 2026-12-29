@@ -104,6 +104,45 @@ async function main() {
   await search('segment')
   await play()
   checks.push('restored playback')
+  if (cfg.references) {
+    async function similar(button, mode, id) {
+      const wait = page.waitForResponse(r => r.url() === origin + '/api/discovery/search')
+      await button.click()
+      const response = await wait
+      const query = response.request().postDataJSON().query
+      assert.deepEqual(query,{kind:'audio',reference_track_id:id ?? query.reference_track_id})
+      const {data} = await response.json()
+      assert.equal(data.retrieval_mode, mode)
+      assert.deepEqual(data.results.map(r => r.track_id), cfg.references[query.reference_track_id][mode])
+      await page.waitForFunction(title => document.querySelector('.discovery-track strong')?.textContent === title,
+        data.results[0].title)
+      return data.results[0]
+    }
+    stage = 'reference from search'
+    const first = await similar(panel.locator('.find-similar').first(), 'segment', row.track_id)
+    assert.equal(await panel.locator('.reference-title').innerText(), row.title)
+    checks.push('segment reference ranking')
+    stage = 'reference preview'
+    const preview = page.waitForResponse(r => r.url() === origin + first.preview_url)
+    await panel.locator('.discovery-clips button').first().click()
+    assert.equal((await preview).status(),200)
+    await page.waitForFunction(()=>!document.querySelector('.discovery-panel audio').paused)
+    assert.equal(await page.locator('.player .now-title').innerText(),first.title)
+    checks.push('reference preview and footer')
+    stage = 'whole reference'
+    await panel.getByLabel('检索方式',{exact:true}).selectOption('whole_track')
+    await similar(panel.getByRole('button',{name:'查找相似歌曲'}),'whole_track',row.track_id)
+    await panel.getByText('返回文字搜索',{exact:true}).click()
+    assert.equal(await panel.getByLabel('音乐描述',{exact:true}).inputValue(),cfg.text)
+    checks.push('whole reference and return to text')
+    stage = 'reference from library'
+    const song = page.locator('.album-title button').first()
+    const title = await song.innerText()
+    await song.click()
+    await similar(page.getByRole('button',{name:'找相似',exact:true}),'whole_track')
+    assert.equal(await panel.locator('.reference-title').innerText(),title)
+    checks.push('library detail reference')
+  }
   stage = 'logout'
   await page.getByRole('button',{name:'账户菜单',exact:true}).click()
   await page.getByText('退出登录',{exact:true}).click()

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { discoveryResults, discoveryMediaUrl } from './discovery.js'
+import { discoveryResults, discoveryMediaUrl, referenceQuery } from './discovery.js'
 
 function fixture() {
   const md5 = 'a'.repeat(32), sha = 'b'.repeat(64)
@@ -35,5 +35,16 @@ test('rejects unsupported mode/model markers and malformed hashes', () => {
   for (const mutate of [x => { x.retrieval_mode = 'hybrid' }, x => { x.engine_kind = 'unknown' },
     x => { x.results[0].content_sha256 = 'bad' }, x => { x.model_version = '' }]) {
     const value = fixture(); mutate(value); assert.throws(() => discoveryResults(value))
+  }
+})
+
+test('audio query uses only the approved library ID and preserves Long precision', () => {
+  assert.deepEqual(referenceQuery('9007199254740993'), { kind: 'audio', reference_track_id: '9007199254740993' })
+  assert.equal(referenceQuery(17).reference_track_id, '17')
+})
+
+test('audio query refuses rounded, noncanonical or out-of-range identifiers', () => {
+  for (const id of [Number.MAX_SAFE_INTEGER + 1, 1.5, '03', '9223372036854775808', null, 0, {}, 'https://invalid/']) {
+    assert.throws(() => referenceQuery(id))
   }
 })
