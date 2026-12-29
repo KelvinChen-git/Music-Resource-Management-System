@@ -1,6 +1,15 @@
 # 账号 A 最新交接
 
-## 当前：MUS-067-B 暂由 B 全权负责后续开发
+## MUS-074-A · 部署检查与监控增量
+
+- 按用户本次“读取 B 的交接报告，继续开发”指示，A 在独立分支 `codex/MUS-074-a-monitoring` 提供可审核增量。任务状态 in_progress，集成与唯一 STATUS 仍由 B 负责，原转交记录见下。无新角色移交。
+- ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。基线为 B 的 `codex/MUS-073-linux-ci` @ `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。已比对两份报告与摘要。
+- 范围为 Linux 目标发布检查、双模式探针耗时与告警、相关测试和 CI 空库验证。交付 SHA 取本次 A handoff.json 的 source_sha。无公开 API、模型、UI 或库表变更。
+- 本机 9 项新增测试及 Python 83 项通过，真实 Linux 模型部署待复验。B 的托管验证 [52422742622](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52422742622) 中 verify 成功，synthetic 在 mysqld 初始化失败。当前分支改用独立 Compose 测试库，等待托管回执。
+
+## 历史移交 · MUS-067-B
+
+原移交 feed 为 `45b366229170f3af00456ba96fbada5946e5f61e`，assignment_source_sha 为 `082dadc35213a696107d6f4f966735d854d860d3`。以下“本次”指该历史发布。B 已认领。
 
 - 用户授权：2026-11-13 America/Chicago，暂时把开发任务完全转交 B。A 发布后暂停开发和台账写入，B 认领后负责开发、验证、集成、任务分支发布和唯一台账；用户明确再次移交前不自动归还职责。用户仍保留最终合并决定。
 - task_id / assignment_revision / owner / task_status：`MUS-067-B` / `1` / `b` / `assigned`。本报告是 A 授权发布，不是 B 领取确认。
