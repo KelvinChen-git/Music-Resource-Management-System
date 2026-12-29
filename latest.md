@@ -5,7 +5,7 @@
 - 按用户本次“读取 B 的交接报告，继续开发”指示，A 在独立分支 `codex/MUS-074-a-monitoring` 提供可审核增量。任务状态 in_progress，集成与唯一 STATUS 仍由 B 负责，原转交记录见下。无新角色移交。
 - ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。基线为 B 的 `codex/MUS-073-linux-ci` @ `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。已比对两份报告与摘要。
 - 范围为 Linux 目标发布检查、双模式探针耗时与告警、相关测试和 CI 空库验证。交付 SHA 取本次 A handoff.json 的 source_sha。无公开 API、模型、UI 或库表变更。
-- 本机 9 项新增测试及 Python 83 项通过，真实 Linux 模型部署待复验。B 的托管验证 [52422742622](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52422742622) 中 verify 成功，synthetic 在 mysqld 初始化失败。当前分支改用独立 Compose 测试库，等待托管回执。
+- 本机 Python 85 项通过，真实 Linux 模型部署待复验。B 的托管验证 [52422742622](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52422742622) 中 verify 成功，synthetic 在 mysqld 初始化失败。独立 Compose 测试库在 [fb83316](https://github.com/KelvinChen-git/Music-Resource-Management-System/actions/runs/52424819252) 初始化及 API 测试成功，浏览器子进程失败，清理完成。改用 073 本地验证的 Chromium 140 并增加脱敏失败定位，等待复验。
 
 ## 历史移交 · MUS-067-B
 
