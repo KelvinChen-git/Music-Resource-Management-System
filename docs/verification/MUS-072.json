@@ -1,0 +1,145 @@
+{
+  "scope": "B loopback; real licensed development audio; not quality or capacity evidence",
+  "build": {
+    "interruption_ms": 41183.58312199984,
+    "r1": {
+      "status": "built_real_audio_index",
+      "engine_kind": "clap_identity",
+      "index_version": "mus072-r1",
+      "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1",
+      "tracks": 2,
+      "segments": 74,
+      "manifest_sha256": "1ff672f6b2ba1c640db4e087421364a0a53bc73b50c32ddc340bd2a8af062ae8",
+      "feature_sha256": "b435475058b8dc1c2090ff3c4e443c65362565dedb8e1e7695033d2a3fbda666",
+      "build_proof_sha256": "7271737215dbabb45f5c9f130abbce5ec16d3c1f2486e608028b13e17b9f5bb7",
+      "elapsed_ms": 40406.59855300009,
+      "encoded_batches": 33,
+      "reused_batches": 4,
+      "job_sha256": "4d3addb43a3d9af1ce1cc42909639e25f06b0e0d2a8c242a6d28788f2ff8b6ca"
+    },
+    "r2": {
+      "status": "built_real_audio_index",
+      "engine_kind": "clap_identity",
+      "index_version": "mus072-r2",
+      "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1",
+      "tracks": 2,
+      "segments": 74,
+      "manifest_sha256": "5f1aaea60178f0a9027e8c628a1f0449e283166315920912dbd95e1d4d31260f",
+      "feature_sha256": "b435475058b8dc1c2090ff3c4e443c65362565dedb8e1e7695033d2a3fbda666",
+      "build_proof_sha256": "24e86f7d15648be58c6d918b59097abb65bd945d144487e30dc7eefb5e4b602f",
+      "elapsed_ms": 14704.651812000066,
+      "encoded_batches": 0,
+      "reused_batches": 37,
+      "job_sha256": "4d3addb43a3d9af1ce1cc42909639e25f06b0e0d2a8c242a6d28788f2ff8b6ca"
+    }
+  },
+  "model_and_runtime": {
+    "source_sha": "17fd0a97b990dd13b1606beedef8d291a1c2a5d0",
+    "model_version": "clap-A-fae3e9c0-identity-fulltext256-v1",
+    "checkpoint_sha256": "fae3e9c087f2909c28a09dc31c8dfcdacbc42ba44c70e972b58c1bd1caf6dedd",
+    "checkpoint_revision": "b3708341862f581175dba5c356a4ebf74a9b6651",
+    "roberta_revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+    "preprocessing_version": "discovery-soundfile-eof-soxr_hq-mono48k-zero10s-hop5s-v1",
+    "catalog_sha256": "cc13d31d7e11a799325059ddae451148da6f5de71c52a8498608f13a2505f5f1",
+    "runtime": {
+      "python": "3.12.16",
+      "packages": {
+        "numpy": "1.26.4",
+        "soundfile": "0.13.1",
+        "librosa": "0.11.0",
+        "soxr": "1.1.0",
+        "torch": "2.6.0+cpu",
+        "torchaudio": "2.6.0+cpu",
+        "torchvision": "0.21.0+cpu",
+        "transformers": "4.51.3",
+        "laion-clap": "1.1.7"
+      },
+      "working_tree_dirty": false
+    }
+  },
+  "pilot_worker_stop": {
+    "proof_rejected": true,
+    "tracks": [
+      "1",
+      "2"
+    ],
+    "jar_sha256": "0277d75c7d5589bf16eb2c2557115f746e448cb27733860fb83cea071fdc5f80",
+    "overload": {
+      "busy": 503,
+      "slow": 503,
+      "slow_seconds": 8.055858500000113
+    },
+    "rollbacks": [
+      {
+        "round": 1,
+        "failure_http": 503,
+        "recovered_version": "mus072-r1",
+        "seconds": 11.463990529000057,
+        "consecutive_successes": 5,
+        "revoked_media_http": 404
+      },
+      {
+        "round": 2,
+        "failure_http": 503,
+        "recovered_version": "mus072-r1",
+        "seconds": 9.972822296999993,
+        "consecutive_successes": 5,
+        "revoked_media_http": 404
+      },
+      {
+        "round": 3,
+        "failure_http": 503,
+        "recovered_version": "mus072-r1",
+        "seconds": 10.577522885000008,
+        "consecutive_successes": 5,
+        "revoked_media_http": 404
+      }
+    ]
+  },
+  "release_source_sha": "56deb7312d6330ddc49a33a4fe670ccbd1f80ba9",
+  "release": {
+    "proof_rejected": true,
+    "tracks": [
+      "1",
+      "2"
+    ],
+    "jar_sha256": "0277d75c7d5589bf16eb2c2557115f746e448cb27733860fb83cea071fdc5f80",
+    "overload": {
+      "busy": 503,
+      "slow": 503,
+      "slow_seconds": 8.031053047999876
+    },
+    "rollbacks": [
+      {
+        "round": 1,
+        "fault": "worker_stopped",
+        "switch_seconds": 10.456651114999886,
+        "failure_http": 503,
+        "recovered_version": "mus072-r1",
+        "seconds": 11.900551189999987,
+        "consecutive_successes": 5,
+        "revoked_media_http": 404
+      },
+      {
+        "round": 2,
+        "fault": "worker_stopped",
+        "switch_seconds": 9.682489170999816,
+        "failure_http": 503,
+        "recovered_version": "mus072-r1",
+        "seconds": 11.886973309000041,
+        "consecutive_successes": 5,
+        "revoked_media_http": 404
+      },
+      {
+        "round": 3,
+        "fault": "java_sigkill",
+        "switch_seconds": 11.155820708999954,
+        "failure_http": null,
+        "recovered_version": "mus072-r1",
+        "seconds": 10.775910465999914,
+        "consecutive_successes": 5,
+        "revoked_media_http": 404
+      }
+    ]
+  }
+}
