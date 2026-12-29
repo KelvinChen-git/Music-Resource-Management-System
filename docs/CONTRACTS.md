@@ -707,3 +707,7 @@ MUS-002 候选实跑补充：固定 music_audioset checkpoint、HTSAT-base / no 
 HTTP200/JSON/YouTube provider/iframe src同videoID/author URL通过才标oEmbed metadata可用；html只解析、不可执行/渲染。返回uploader/channel信息不是音乐作者/作品确认，oEmbed不含可靠status.license，licensedContent/embeddable/标题CC等不能提升许可。缺许可API记录与对应身份/实际10秒音频核查均保留unknown，audio_ready/training_ready=false；不把文字CC许可或MusicBench归档发布当原音频授权，不据未知许可下非法结论。
 
 本轮不调用YouTube Data API、不创建付费资源/密钥、不读取/打印秘密，不声称全5521视频可用容量或训练许可结论；API许可调查前提缺失单列blocked，metadata审计可完成。逐源URL/原响应/作者字段仅私有700/600，公开聚合/hash。结束核1170旧工件/原版/历史与模型cache/B047卡，不改UI/Java/DB/API/依赖/main、不新增人工任务。
+
+## MUS-072 · B 私有构建和回退
+
+可选私有作业目录保存互斥锁和按内容、绑定、模型、来源及配方核验的批次。恢复仍要求新输出，不覆盖失败构建。候选须经 loader 和双模式验证；受控重启时 Java 索引版本与 worker manifest 成对选择。回退不回滚数据库权限。无浏览器接口变更。

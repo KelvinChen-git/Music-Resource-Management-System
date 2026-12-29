@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-072 / B / in_progress**：codex/MUS-072-recovery，base c25264432b6b7e63221c596f69fcbc05ca6a2982，前 B feed ece8f1655cb43dcbde7a5c82b0c162c78a11be3d，ack A 45b366229170f3af00456ba96fbada5946e5f61e。范围 services/audio-search 的 discovery_build、检查点及版本管理，scripts 下真实导入、B 恢复/建库/发布与相应测试，README、CONTRACTS、STATUS、B latest、verification/MUS-072*。验收：中断重入无重复、模型/来源/分片变更拒绝、同作业互斥、失败目录保留；双模式和权限校验，匹配 Java 和 worker 版本，3 次切换失败回退后连续 5 次鉴权查询。不变更公共 API、数据库结构、锁文件、模型或 UI。
+
 - **MUS-071 / B / CP6 review，阶段 in_progress**：codex/MUS-071-encoding-cache，base 5d68ceb44a25a505af2876bc5b1040d6b7216568，前 B feed 15f32df2874653256601d1c2a8be290fe81f5687，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 services/audio-search/discovery_server.py、scripts/test_discovery.py、bench/discovery、README、CONTRACTS、STATUS、B latest、verification/MUS-071-CP6*。沿用 CP5 的真实 Java/MySQL/CLAP、同组输入、去填充加复核、缓存关闭，比较 0/150 ms 单等待位（ABBA，每档 2 RPS × 60s），记录准入原因、503、超时、延迟尾部与 CPU。核对成功排序与时间、分数差 ≤1e-5；独立验证等待中撤权。仅扩充内部诊断，不改默认配置、公共 API、数据库、模型、依赖或 UI。
 - **071 CP6 实测：** [报告与命令](verification/MUS-071-CP6.md) / [JSON](verification/MUS-071-CP6.json) / [逐次](verification/MUS-071-CP6.csv)。实现 4711086，复验建库和驱动 983670b。两首开发录音、74 窗，去填充加复核，同机 2 RPS、四轮各 60 秒。复验 0 / 150 ms 等待上限分别成功 230/241、241/242，503 为 11、1；成功 p95 为 541、485 ms。两次运行均减少拒绝，但上次 p95 从 526 升至 580 ms，维持默认 0 ms。等待中撤权只返回可见歌曲，原试听 404、恢复 206。 070 授权扩库与独立长测仍缺。下一步推进可恢复导入及索引回滚的故障验证。回读后释放 CP6 实施文件，B 保留唯一台账。
 

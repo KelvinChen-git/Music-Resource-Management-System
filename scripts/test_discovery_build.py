@@ -83,10 +83,10 @@ class DiscoveryBuildTest(unittest.TestCase):
                          'decoded_samples': len(samples), 'duration_ms': len(samples) * 1000 // 48000,
                          'pcm_sha256': hashlib.sha256(samples.astype('<f4').tobytes()).hexdigest()}
 
-    def build(self, name='result'):
+    def build(self, name='result', **kwargs):
         with patch.object(producer, 'ClapTextEncoder', SyntheticEncoder), patch.object(producer, 'decode_audio', self.decoded):
             return producer.build(self.catalog, self.audio, self.checkpoint, self.cache,
-                                  self.root / name, 'explicit-unit-test-index', batch_size=2)
+                                  self.root / name, 'explicit-unit-test-index', **kwargs)
 
     def manifest(self, name='result'):
         return self.root / name / 'manifest.json'
@@ -160,6 +160,45 @@ class DiscoveryBuildTest(unittest.TestCase):
         with self.assertRaises(consumer.DiscoveryError): self.build('failed')
         self.assertTrue((self.root / 'failed/failure.json').exists()); self.assertFalse(self.manifest('failed').exists())
         with self.assertRaises(FileExistsError): self.build('failed')
+
+    def test_resume_reuses_only_completed_batches_in_fresh_output(self):
+        job = self.root / 'job'
+        def interrupt():
+            if len(SyntheticEncoder.windows) == 2:
+                raise InterruptedError()
+        SyntheticEncoder.mutate = interrupt
+        with self.assertRaises(InterruptedError):
+            self.build('failed', job=job, batch_size=1)
+        self.assertFalse(self.manifest('failed').exists())
+        self.assertEqual(len(list(job.glob('*.batch'))), 1)
+        SyntheticEncoder.mutate = None
+        (job / '.pending-abandoned').write_bytes(b'partial')
+        result = self.build(job=job, batch_size=1)
+        self.assertEqual((result['reused_batches'], result['encoded_batches']), (1, 1))
+        self.assertEqual(result['feature_sha256'], self.build('fresh', batch_size=1)['feature_sha256'])
+        with self.assertRaises(FileExistsError):
+            self.build('failed', job=job, batch_size=1)
+        with self.assertRaises(consumer.DiscoveryError):
+            self.build('recipe', job=job, batch_size=2)
+
+    def test_job_lock_binding_and_corruption(self):
+        job = self.root / 'job'
+        self.build(job=job)
+        with producer.exclusive(job), self.assertRaises(BlockingIOError):
+            self.build('busy', job=job)
+        with patch.object(producer, 'MODEL_VERSION', 'other'), self.assertRaises(consumer.DiscoveryError):
+            self.build('changed', job=job)
+        self.write_catalog([self.asset('2')])
+        with self.assertRaises(consumer.DiscoveryError):
+            self.build('rebound', job=job)
+        self.write_catalog([self.row])
+        block = next(job.glob('*.batch'))
+        raw = block.read_bytes()
+        block.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        with self.assertRaises(consumer.DiscoveryError):
+            self.build('bad', job=job)
+        self.assertFalse(self.manifest('bad').exists())
+        self.assertEqual(len(SyntheticEncoder.windows), 1)
 
     def test_mutation_during_encoding_retained_without_manifest(self):
         SyntheticEncoder.mutate = lambda: self.catalog.write_text(self.catalog.read_text() + ' ')

@@ -19,6 +19,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--index-version', required=True)
     parser.add_argument('--batch-size', type=int, default=2)
+    parser.add_argument('--job', type=Path, help='Private resumable batch directory, separate from fresh output')
     args = parser.parse_args()
     try:
         print(json.dumps(build(**vars(args)), allow_nan=False))

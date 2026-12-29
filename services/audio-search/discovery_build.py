@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 import numpy as np
 
+from discovery_job import Checkpoints, exclusive
 from discovery_index import (CHECKPOINT_REVISION, CHECKPOINT_SHA256, ROBERTA_REVISION,
     MODEL_VERSION, PREPROCESSING_VERSION, SAMPLE_RATE, WINDOW_SAMPLES, MAX_BYTES,
     MAX_TRACKS, DiscoveryIndex, ClapTextEncoder, digest, fields, file_hash, matrix,
@@ -19,7 +20,7 @@ from discovery_index import (CHECKPOINT_REVISION, CHECKPOINT_SHA256, ROBERTA_REV
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_FILES = ['services/audio-search/' + name for name in
-    ('discovery_build.py', 'discovery_index.py', 'discovery_server.py', 'discovery_cache.py', 'checkpoint_model.py',
+    ('discovery_build.py', 'discovery_job.py', 'discovery_index.py', 'discovery_server.py', 'discovery_cache.py', 'checkpoint_model.py',
      'probe.py', 'preprocess.py')] + ['scripts/build_discovery_index.py']
 
 
@@ -181,7 +182,21 @@ def runtime_identity():
             'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT))}
 
 
-def build(catalog, audio_root, checkpoint, offline_cache, output, index_version, slot='b', batch_size=2):
+def build(catalog, audio_root, checkpoint, offline_cache, output, index_version, slot='b', batch_size=2, job=None):
+    args = (catalog, audio_root, checkpoint, offline_cache, output, index_version, slot, batch_size)
+    if job is None:
+        return _build(*args, None)
+    job = private_path(job, slot)
+    for other in (catalog, audio_root, checkpoint, offline_cache, output):
+        other = private_path(other, slot)
+        require(not job.is_relative_to(other) and not other.is_relative_to(job), 'Job overlaps inputs/output')
+    job.mkdir(mode=0o700, exist_ok=True)
+    require(job.stat().st_mode & 0o077 == 0, 'Job must be private')
+    with exclusive(job):
+        return _build(*args, job)
+
+
+def _build(catalog, audio_root, checkpoint, offline_cache, output, index_version, slot, batch_size, job):
     require(type(batch_size) is int and 1 <= batch_size <= 4, 'Batch size must be 1..4')
     require(isinstance(index_version, str) and re.fullmatch(r'[A-Za-z0-9._:-]{1,160}', index_version),
             'Explicit index version required')
@@ -200,6 +215,11 @@ def build(catalog, audio_root, checkpoint, offline_cache, output, index_version,
         write_json(output / 'model-ready.json', {'encoder_class': type(encoder).__name__,
                    'checkpoint': getattr(encoder, 'checkpoint_meta', None),
                    'offline_cache_files': encoder.cache_fingerprints})
+        store = None if job is None else Checkpoints(job, {
+            'catalog_sha256': catalog_sha, 'model': MODEL_VERSION, 'checkpoint_sha256': CHECKPOINT_SHA256,
+            'cache': encoder.cache_fingerprints, 'preprocessing': PREPROCESSING_VERSION,
+            'batch_size': batch_size, 'sources': source_files, 'runtime': {
+                k: v for k, v in runtime_identity().items() if k != 'working_tree_dirty'}})
         tracks, segments, blocks, whole, proofs = [], [], [], [], []
         for row in rows:
             samples, info = decode_audio(row['path'])
@@ -216,7 +236,11 @@ def build(catalog, audio_root, checkpoint, offline_cache, output, index_version,
                                     'padded_samples': WINDOW_SAMPLES - (end - start)})
                     segments.append({'track_id': row['track_id'], 'segment_id': sid,
                                      'start_ms': start * 1000 // SAMPLE_RATE, 'end_ms': end * 1000 // SAMPLE_RATE})
-                vector = matrix(encoder.encode_audio(waveforms), (len(batch), 512)).astype(np.float32)
+                if store is None:
+                    vector = matrix(encoder.encode_audio(waveforms), (len(batch), 512)).astype(np.float32)
+                else:
+                    vector = store.batch(row['track_id'], info['pcm_sha256'], batch,
+                                         lambda: encoder.encode_audio(waveforms))
                 track_vectors.append(vector)
             vectors = np.concatenate(track_vectors)
             mean = vectors.mean(axis=0, dtype=np.float64)
@@ -261,6 +285,8 @@ def build(catalog, audio_root, checkpoint, offline_cache, output, index_version,
                   'tracks': len(tracks), 'segments': len(segments), 'manifest_sha256': manifest_sha,
                   'feature_sha256': feature_sha, 'build_proof_sha256': proof_sha,
                   'elapsed_ms': (time.monotonic() - started) * 1000}
+        if store is not None:
+            result.update(encoded_batches=store.encoded, reused_batches=store.reused, job_sha256=store.key.hex())
         write_json(output / 'result.json', result)
         pending.rename(output / 'manifest.json')
         return result

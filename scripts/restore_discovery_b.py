@@ -110,7 +110,7 @@ def prepare_slot():
                     f.write(source.read_text().replace(temp, str(ROOT)))
 
 
-def bind(db, java, bcrypt):
+def bind(db, java, bcrypt, stop):
     state = SLOT / 'mus069'
     state.mkdir(mode=0o700, exist_ok=True)
 
@@ -120,7 +120,7 @@ def bind(db, java, bcrypt):
 
     if not (state / 'actors').exists():
         step('seed', '--java', java, '--bcrypt-jar', bcrypt)
-    step('import')
+    step('import', *(['--stop-after-upload'] if stop else []))
     step('export', '--output', WORK/'bound')
 
 
@@ -131,7 +131,10 @@ def main():
     parser.add_argument('--java', type=Path, default=WORK/'jdk/bin/java')
     parser.add_argument('--mysql-prefix', type=Path, default=WORK/'mysql/usr')
     parser.add_argument('--bcrypt', type=Path, default=SLOT/'maven/repository/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar')
+    parser.add_argument('--stop-after-upload', action='store_true', help='Exercise bind recovery before metadata')
     args, command = parser.parse_known_args()
+    if args.stop_after_upload and args.action != 'bind':
+        parser.error('--stop-after-upload only applies to bind')
     if command and (command[0] != '--' or args.action != 'run'):
         parser.error('Only run accepts a child command after --')
     if args.action == 'run' and len(command) < 2:
@@ -175,7 +178,7 @@ def main():
                                'B_RUN':str(run), 'B_MYSQL':str(db.mysql),
                                'B_JAVA_PID':str(java_proc.pid), 'B_DB_PID':str(mysql_proc.pid)})
             else:
-                bind(db, java, args.bcrypt.resolve())
+                bind(db, java, args.bcrypt.resolve(), args.stop_after_upload)
 
 
 if __name__ == '__main__':
