@@ -1,10 +1,11 @@
 # 账号 A 最新交接
 
-## MUS-076-A · 库内参考曲检索，接口提案
+## MUS-076-A · 库内参考曲找相似，待 B 复核
 
-- 按用户授权在独立分支 `codex/MUS-076-a-reference-track` 继续开发，基线 `ec80b5f47220a31a7cc41dcf0f696d82faf7f10d`。B 保留集成和台账。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码仍为 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。
-- 通知 B 协调 [B1/B2 扩展提案](../../CONTRACTS.md#mus-076-a--库内参考曲检索独立分支待-b-集成)。仅在 A 分支准备兼容增量，未获 B 集成确认，未部署。涉及 Java discovery 查询、鉴权和客户端、Python discovery_index 和 discovery_server、Vue DiscoverySearch、相应测试、A 私有实测脚本与文档。无迁移、锁文件、启动配置和模型版本修改。
-- 计划以现有已审核曲目作参考，两种模式返回可试听结果，排除自身和重复内容，验证独立筛选、撤权及过期拒绝。短音频上传另行协调。当前仅提案，尚无本轮运行结论。
+- 用户授权 A 继续独立开发，B 保留集成、部署和唯一台账。分支 `codex/MUS-076-a-reference-track`，基线 `ec80b5f47220a31a7cc41dcf0f696d82faf7f10d`，交付 SHA 见本次 handoff.json 的 source_sha。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。先发布契约提案 `8f51c1a` 至 A feed `6004a241e6c46e51e60fea8a7064fa02a0dde352`，未收到 B 确认。
+- 功能 `4dc6c30`、测试 `42e2cfd`。范围为 CONTRACTS、Java discovery 查询/服务/客户端、Python discovery_index 和 discovery_server、Vue 歌曲详情和检索面板、对应测试与 A 私有脚本、[本轮复验报告](../../verification/MUS-076-A.md)。沿用 POST /api/discovery/search，新增 audio + reference_track_id。私有 worker 支持 reference_track。请 B 按 worker、Java、Vue 的顺序协调集成。无新迁移、锁文件、配置或模型版本。提交后释放本轮文件，未合并。
+- 独立 MySQL、真实 CLAP、20 首 624 窗、40 份排序与 760 个位置复算、撤权和 Chrome 两处入口通过。首次详情测试账号无上传，修正角色后通过。Java 默认及显式各 351、前端 91、Python 105 均通过。仅 A 本机，未测 B 的 Linux、托管 CI、听感质量或正式性能。
+- 下一步为 B 复核库内参考曲接口及权限边界，再协调 B2 临时参考上传的归属、解码、限额和过期清理。当前只支持已入库且索引匹配的参考曲。
 
 ## MUS-075-A · 真实 20 首上传、检索与撤权
 

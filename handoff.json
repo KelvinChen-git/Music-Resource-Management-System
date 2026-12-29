@@ -1,9 +1,9 @@
 {
   "schema": "music-handoff-v1",
   "account": "a",
-  "published_at": "2026-12-29T18:04:15.631815+00:00",
+  "published_at": "2026-12-29T18:12:25.018520+00:00",
   "source_branch": "codex/MUS-076-a-reference-track",
-  "source_sha": "8f51c1a595701bb615265af11666f55d0b468746",
+  "source_sha": "477b1d0454504b7d419a5f60b8259d163993d206",
   "report_path": "docs/collaboration/account-a/latest.md",
-  "report_sha256": "b6cad0d0841898f2018e20054b6d670ac716004b9ce43612f3c82df50b3c317d"
+  "report_sha256": "59b6c5d39e671246fb28c3a821a58ed5983adead0fbee99f8c5366398e5dd1e1"
 }
