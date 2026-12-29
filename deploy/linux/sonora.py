@@ -1,6 +1,7 @@
 """Linux B deployment: stage an immutable build, verify the full private stack, supervise it."""
 import argparse
 from contextlib import ExitStack
+from dataclasses import dataclass, field
 import hashlib
 from http.client import HTTPConnection
 import json
@@ -98,37 +99,59 @@ def live():
             and http('/live')[0] == 204, 'Stack not listening')
 
 
-def ready(info, index, count=2):
+@dataclass
+class Probe:
+    stage: str = 'live'
+    mode: str | None = None
+    search_status: int | None = None
+    search_ms: dict = field(default_factory=lambda: {'segment': [], 'whole_track': []})
+
+
+def ready(info, index, count=2, *, probe=None):
+    if probe is None:
+        probe = Probe()
     live()
+    probe.stage = 'static'
     page = http('/music')
     require(page[0] == 200 and page[1] == (release_dir(info['name'])/'dist/index.html').read_bytes()
             and http('/uploads/probe.mp3')[0] == 404, 'Unexpected static origin')
+    probe.stage = 'login'
     credentials = strict_json(regular(SLOT/'mus069/actors/credentials.json').read_bytes())['reader']
     code, body, _ = http('/api/auth/login', credentials)
     require(code == 200, 'Probe login failed')
     token = strict_json(body)['data']['token']
     route = '/api/discovery/search'
     q = {'query': {'kind': 'text', 'text': 'gentle piano and acoustic strings'}, 'top_k': 10}
+    probe.stage = 'anonymous_search'
     require(http(route, q)[0] == 401, 'Anonymous query accepted')
     for step in range(count):
         mode = ('segment', 'whole_track')[step % 2]
+        probe.stage, probe.mode, probe.search_status = 'search', mode, None
+        started = time.monotonic_ns()
         status, raw, headers = http(route, dict(q, retrieval_mode=mode), token)
+        elapsed_ms = (time.monotonic_ns() - started) / 1e6
+        probe.search_status = status
         require(status == 200 and 'no-store' in headers['Cache-Control'], 'Search unavailable')
+        probe.stage = 'results'
         data = strict_json(raw)['data']
         require(data['engine_kind'] == 'clap_identity' and data['retrieval_mode'] == mode
                 and data['model_version'] == info['index']['model']
                 and data['index_version'] == info['index']['version'] and data['results'],
                 'Wrong model/version or no visible probe track')
         for row in data['results']:
+            probe.stage = 'clip'
             track = index.tracks[row['track_id']]
             require(track['content_sha256'] == row['content_sha256'] and row['segments']
                     and all(0 <= c['start_ms'] < c['end_ms'] <= track['duration_ms'] for c in row['segments'])
                     and row['preview_url'] == '/api' + preview(track), 'Invalid clip')
             path = row['preview_url']
+            probe.stage = 'media'
             code, chunk, headers = http(path, token=token, Range='bytes=0-31')
             require(code == 206 and len(chunk) == 32 and 'no-store' in headers['Cache-Control']
                     and headers['Content-Range'] == f"bytes 0-31/{track['content_bytes']}"
                     and http(path)[0] == 401, 'Media authorization/range failed')
+        # A fast 200 with invalid content or broken media is not a successful sample.
+        probe.search_ms[mode].append(elapsed_ms)
 
 
 def load(name):
