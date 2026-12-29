@@ -1,0 +1,84 @@
+name: Sonora verification
+
+on:
+  pull_request:
+  push:
+    branches: [main, "codex/MUS-073-linux-ci"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then BASE=HEAD^; fi
+          git diff --check "$BASE" HEAD
+      - name: Java tests and package
+        run: |
+          python3 scripts/maven_local.py --slot b --java-home "$JAVA_HOME" -- -B -ntp package
+          python3 scripts/ci_checks.py java
+      - name: Web tests and production build
+        run: |
+          npm ci --prefix web --no-audit --no-fund
+          python3 scripts/ci_checks.py web
+          npm --prefix web run build
+      - name: Offline discovery unit tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install numpy==1.26.4 soundfile==0.13.1 librosa==0.11.0 soxr==1.1.0
+          python scripts/ci_checks.py python
+
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare disposable runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg mysql-server-core-8.0 mysql-client-core-8.0 nginx
+          python -m pip install numpy==1.26.4
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.55.0
+          python scripts/dev.py setup --slot b
+          python scripts/maven_local.py --slot b --java-home "$JAVA_HOME" -- -B -ntp -DskipTests package
+          npm ci --prefix web --no-audit --no-fund
+          npm --prefix web run build
+      - name: MySQL, Java, worker, Nginx and headless Chrome
+        env:
+          BROWSER: /usr/bin/google-chrome
+          PW_MODULE: ${{ runner.temp }}/pw/node_modules/playwright-core
+        run: python scripts/ci_discovery.py
