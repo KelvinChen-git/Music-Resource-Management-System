@@ -4,7 +4,8 @@
 
 ## 当前 B 检查点与交付
 
-- **MUS-073 / B / in_progress**：codex/MUS-073-linux-ci，base a90447bcec6813a36131ab3819c08c8d81d569f5，前 B feed a04bb464d7697223d89fb87fd70635ed054637e3，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 .github/workflows、deploy/linux、scripts 下 CI / discovery 浏览器和探针、README、CONTRACTS、STATUS、B latest、docs/operations/discovery.md 和 verification/MUS-073*。验收：JDK17 / Node22 / Python3.12、合成空库和桌面与窄屏浏览器检查，独立 Linux 静态前端与真实模型栈启动、就绪、重启和回退，公开 CI 不带私有资产。保留接口、库表、依赖锁与 UI。
+- **MUS-073 / B / review**：codex/MUS-073-linux-ci，base a90447bcec6813a36131ab3819c08c8d81d569f5，前 B feed a04bb464d7697223d89fb87fd70635ed054637e3，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 .github/workflows、deploy/linux、scripts 下 CI / discovery 浏览器和探针、README、CONTRACTS、STATUS、B latest、docs/operations/discovery.md 和 verification/MUS-073*。验收：JDK17 / Node22 / Python3.12、合成空库和桌面与窄屏浏览器检查，独立 Linux 静态前端与真实模型栈启动、就绪、重启和回退，公开 CI 不带私有资产。保留接口、库表、依赖锁与 UI。
+- **073 实测：** [实测报告](verification/MUS-073.md) / [JSON](verification/MUS-073.json) / [操作手册](operations/discovery.md)。构建 592e32a，工作流 cb8b6ba，部署 fc14aec，修复 d623921。Java 345、Node 89、Python 74 项通过，合成空库 43 项 API、14 项浏览器检查通过。真实 CLAP 单机启动 31.10 秒、R2 切换 31.82 秒、强停 worker 后恢复 R1 并连过 5 次鉴权查询 32.22 秒，指针重启 30.97 秒。GitHub 托管 CI 运行、systemd 实机托管及云端 CD 尚未验证。下一阶段 MUS-074：结构化指标、监控与部署检查，不创建付费资源。回读后释放实施路径，B 保留唯一台账。
 
 - **MUS-072 / B / review**：codex/MUS-072-recovery，base c25264432b6b7e63221c596f69fcbc05ca6a2982，前 B feed ece8f1655cb43dcbde7a5c82b0c162c78a11be3d，ack A 45b366229170f3af00456ba96fbada5946e5f61e。范围 services/audio-search 的 discovery_build、检查点及版本管理、discovery_server 断连处理，scripts 下真实导入、B 恢复/建库/发布与相应测试，README、CONTRACTS、STATUS、B latest、verification/MUS-072*。验收：中断重入无重复、模型/来源/分片变更拒绝、同作业互斥、失败目录保留；双模式和权限校验，匹配 Java 和 worker 版本，3 次切换失败回退后连续 5 次鉴权查询。不变更公共 API、数据库结构、锁文件、模型或 UI。
 

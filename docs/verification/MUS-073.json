@@ -1,0 +1,128 @@
+{
+  "environment": {
+    "os": "Debian 13 x86_64",
+    "java": "Corretto 17.0.21.1+2",
+    "mysql": "8.0.46",
+    "node": "22.22.0",
+    "npm": "11.21.3",
+    "python": "3.12.16",
+    "vite": "6.2.4",
+    "nginx": "1.26.3",
+    "chromium": "140.0.7339.0",
+    "playwright_core": "1.55.0"
+  },
+  "unit": {
+    "java": {
+      "tests": 345,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "package_seconds": [
+        19.43,
+        19.966
+      ]
+    },
+    "web": {
+      "tests": 89,
+      "skipped": 0,
+      "failed": 0,
+      "build_seconds": [
+        10.01,
+        9.72
+      ]
+    },
+    "python": {
+      "suite": "python",
+      "tests": 74,
+      "failures": 0,
+      "skipped": 0,
+      "check_seconds": 5.581080318999739
+    }
+  },
+  "synthetic": {
+    "scope": "synthetic_fixture",
+    "api_checks": 43,
+    "browser_checks": 14,
+    "elapsed_s": 35.877560391000316
+  },
+  "private_real": {
+    "runtime_fix": "d623921509288d511924cdc741f4060e8ebdf4c0",
+    "tracks": 2,
+    "segments": 74,
+    "events": [
+      {
+        "elapsed_s": 31.102144081999995,
+        "event": "first",
+        "successes": 2,
+        "version": "mus072-r1"
+      },
+      {
+        "elapsed_s": 31.815053084000283,
+        "event": "promote",
+        "successes": 2,
+        "version": "mus072-r2"
+      },
+      {
+        "elapsed_s": 32.21946859699983,
+        "event": "recover",
+        "successes": 5,
+        "version": "mus072-r1"
+      }
+    ],
+    "restart": {
+      "startup": {
+        "elapsed_s": 30.967171693000182,
+        "event": "start",
+        "successes": 2,
+        "version": "mus072-r1"
+      },
+      "live": true,
+      "ready": true,
+      "released": [
+        3308,
+        8091,
+        8081,
+        5174
+      ],
+      "total_s": 35.11563334500033
+    },
+    "releases": [
+      {
+        "build_sha": "592e32aa12169994471402ddd14b01576f813321",
+        "index": {
+          "manifest": "mus071/build-72/r1/manifest.json",
+          "model": "clap-A-fae3e9c0-identity-fulltext256-v1",
+          "sha256": "1ff672f6b2ba1c640db4e087421364a0a53bc73b50c32ddc340bd2a8af062ae8",
+          "version": "mus072-r1"
+        },
+        "inputs": {
+          "music/pom.xml": "22e003b48c22685a72d4c8fd7e5f797b59c16a2b214f9f9dd0845878054c1f1c",
+          "web/package-lock.json": "8df2bc2e97e9743265a30e11c52518ade9d8f1fdebffead45bbe508cc92b7980"
+        },
+        "jar_sha256": "b5c4aee9d338c422c5217624f6984dc44eaac1a55c38d30ef0628d1e549b3e91",
+        "name": "r1",
+        "runtime_sha": "fc14aecf077c67ef5b34e5cda976e728118700f1",
+        "schema": "sonora-linux-v1",
+        "web_sha256": "6ee543c54b58776465b43d85ad6eb6e8ce9e2550ae3a5d3d0523fa3b9820bd80"
+      },
+      {
+        "build_sha": "592e32aa12169994471402ddd14b01576f813321",
+        "index": {
+          "manifest": "mus071/build-72/r2/manifest.json",
+          "model": "clap-A-fae3e9c0-identity-fulltext256-v1",
+          "sha256": "5f1aaea60178f0a9027e8c628a1f0449e283166315920912dbd95e1d4d31260f",
+          "version": "mus072-r2"
+        },
+        "inputs": {
+          "music/pom.xml": "22e003b48c22685a72d4c8fd7e5f797b59c16a2b214f9f9dd0845878054c1f1c",
+          "web/package-lock.json": "8df2bc2e97e9743265a30e11c52518ade9d8f1fdebffead45bbe508cc92b7980"
+        },
+        "jar_sha256": "b5c4aee9d338c422c5217624f6984dc44eaac1a55c38d30ef0628d1e549b3e91",
+        "name": "r2",
+        "runtime_sha": "fc14aecf077c67ef5b34e5cda976e728118700f1",
+        "schema": "sonora-linux-v1",
+        "web_sha256": "6ee543c54b58776465b43d85ad6eb6e8ce9e2550ae3a5d3d0523fa3b9820bd80"
+      }
+    ]
+  }
+}
