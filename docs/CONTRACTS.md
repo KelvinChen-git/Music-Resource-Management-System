@@ -711,3 +711,7 @@ HTTP200/JSON/YouTube provider/iframe src同videoID/author URL通过才标oEmbed 
 ## MUS-072 · B 私有构建和回退
 
 可选私有作业目录保存互斥锁和按内容、绑定、模型、来源及配方核验的批次。恢复仍要求新输出，不覆盖失败构建。候选须经 loader 和双模式验证；受控重启时 Java 索引版本与 worker manifest 成对选择。回退不回滚数据库权限。无浏览器接口变更。
+
+- Linux B 验证槽：建库可传 `--job`，必须是所属槽的 0700 目录，与输入输出分开。目录级非阻塞 flock；只复用同一作业、相同构建源码和运行包、音频/证明与 ID 绑定完全匹配的完整批次。私有文件 SHA-256 用于查错，不防有本机写权限的恶意操作者。不同 job 目录是独立任务，不跨目录去重。
+- `scripts/discovery_release.py` 独占 B 验证栈；`current.json`（b-pair-v1）保存 JAR 摘要及 active、previous 的 manifest 相对路径、摘要、索引和模型版本。仅支持同一 B 绑定目录、同一 JAR 的索引发布。候选临时 worker 验双模式和空许可；仅回环 Java + worker 重启，鉴权、可见集合、Range 验收后原子提交。失败先恢复旧组合，再复核数据库；运行时回退成功将 previous 清空，标记 failed，避免往复重试。手动反向发布保留另一版本。维护期间需独占端口，不承诺无停机。
+- Java 超时断连后 worker 不重写 HTTP 响应；仅在开启追踪时记录内部 499，Java 对不可用仍返回 503。

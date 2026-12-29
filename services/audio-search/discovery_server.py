@@ -76,8 +76,13 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admissi
             self.send_header('Content-Length', str(len(raw)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('Connection', 'close')
-            self.end_headers()
-            self.wfile.write(raw)
+            try:
+                self.end_headers()
+                self.wfile.write(raw)
+            except (ConnectionError, TimeoutError):
+                # Java may already have returned 503. Never retry a partial HTTP response.
+                self.close_connection = True
+                status = 499  # trace only; no second write to a closed socket
             if self.trace is not None:
                 self.trace['status'] = status
                 logging.getLogger('sonora.discovery').info('discovery_worker %s', json.dumps(self.trace))
