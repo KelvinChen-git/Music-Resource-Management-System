@@ -719,3 +719,12 @@ HTTP200/JSON/YouTube provider/iframe src同videoID/author URL通过才标oEmbed 
 ## MUS-073 · Linux 与 CI
 
 公开 CI 只使用一次性空库、显式 synthetic_fixture 与生成的本地测试数据。真实模型需在持有资产的私有 Linux 主机单独运行。仅回环静态站点转发 /api 至 Java，不映射上传路径。健康检查为私有运维命令，存活与就绪分开。不得由 PR 注入部署凭据。无浏览器 API、模型或索引格式变化。
+
+## MUS-076-A · 库内参考曲检索（独立分支待 B 集成）
+
+A 的分支提案具体化 B1 / B2 的第一步。既有文字请求、响应、模型、索引格式和媒体接口保持兼容。仅供 B 协调集成，未在主线或 B 环境启用。
+
+- 沿用鉴权 `POST /api/discovery/search`。例如 `{"query":{"kind":"audio","reference_track_id":"17"},"retrieval_mode":"segment","top_k":10}`。ID 是规范正十进制 Long 字符串。严格二选一，不能同时传 text、其他音频字段、文件或 URL。本步不接受 query_audio_id。
+- 分类和标签只筛选结果。Java 在请求前与返回前独立复核参考曲的可见性、完整上传和实际文件身份。未审核、删除或不可见的参考曲返回 404。可见但内容不符或没有匹配索引返回 409。沿用账号和媒体鉴权，权限变化不得泄漏排名。
+- 私有 worker 在相同版本、模式、top_k 和 allowed_tracks 字段之外，严格接收 query_text 或 reference_track 二选一。reference_track 由 Java 构造，包含 track_id、content_md5、content_bytes 和 content_sha256，不能由客户端直传。worker 按真实索引核对四项，缺失或过期返回 409 reference_unavailable。先排除参考曲及相同 SHA-256 内容，再截取前 k。不足 k 不补无权结果。无其他候选成功返回空列表。
+- 查询向量取参考曲已归一化的整曲向量。whole_track 按候选整曲余弦，segment 按候选窗口余弦最大值。沿用现有并列和不重叠试听片段规则。音频路径不调用文字编码或文字缓存，不执行重新训练、上传或解码。结果和时间字段沿用现有搜索契约，query_encoding 为 0。合成测试只能用于流程验证。
