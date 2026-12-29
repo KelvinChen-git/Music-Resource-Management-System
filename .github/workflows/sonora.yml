@@ -36,7 +36,7 @@ jobs:
           git diff --check "$BASE" HEAD
       - name: Java tests and package
         run: |
-          python3 scripts/maven_local.py --slot b --java-home "$JAVA_HOME" -- -B -ntp package
+          python3 scripts/maven_local.py --slot b --java-home "$JAVA_HOME" -- -B -ntp "-DargLine=-javaagent:$PWD/.local/b/maven/repository/net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar" package
           python3 scripts/ci_checks.py java
       - name: Web tests and production build
         run: |

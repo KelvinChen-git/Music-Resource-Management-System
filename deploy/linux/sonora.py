@@ -2,7 +2,7 @@
 import argparse
 from contextlib import ExitStack
 import hashlib
-import http.client
+from http.client import HTTPConnection
 import json
 import os
 from pathlib import Path
@@ -81,7 +81,7 @@ def validate(info):
 
 
 def http(path, body=None, token=None, **headers):
-    conn = http.client.HTTPConnection('127.0.0.1', 5174, timeout=15)
+    conn = HTTPConnection('127.0.0.1', 5174, timeout=15)
     try:
         if token:
             headers['Authorization'] = 'Bearer ' + token
