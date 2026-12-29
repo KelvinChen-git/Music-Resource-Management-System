@@ -4,6 +4,8 @@
 
 ## 当前 B 检查点与交付
 
+- **MUS-073 / B / in_progress**：codex/MUS-073-linux-ci，base a90447bcec6813a36131ab3819c08c8d81d569f5，前 B feed a04bb464d7697223d89fb87fd70635ed054637e3，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 .github/workflows、deploy/linux、scripts 下 CI / discovery 浏览器和探针、README、CONTRACTS、STATUS、B latest、docs/operations/discovery.md 和 verification/MUS-073*。验收：JDK17 / Node22 / Python3.12、合成空库和桌面与窄屏浏览器检查，独立 Linux 静态前端与真实模型栈启动、就绪、重启和回退，公开 CI 不带私有资产。保留接口、库表、依赖锁与 UI。
+
 - **MUS-072 / B / review**：codex/MUS-072-recovery，base c25264432b6b7e63221c596f69fcbc05ca6a2982，前 B feed ece8f1655cb43dcbde7a5c82b0c162c78a11be3d，ack A 45b366229170f3af00456ba96fbada5946e5f61e。范围 services/audio-search 的 discovery_build、检查点及版本管理、discovery_server 断连处理，scripts 下真实导入、B 恢复/建库/发布与相应测试，README、CONTRACTS、STATUS、B latest、verification/MUS-072*。验收：中断重入无重复、模型/来源/分片变更拒绝、同作业互斥、失败目录保留；双模式和权限校验，匹配 Java 和 worker 版本，3 次切换失败回退后连续 5 次鉴权查询。不变更公共 API、数据库结构、锁文件、模型或 UI。
 
 - **072 实测：** [报告和命令](verification/MUS-072.md) / [JSON](verification/MUS-072.json)。构建 17fd0a9，版本切换 56deb73。两首授权录音、74 窗，上传中断后复用原文件，真实 CLAP 恢复复用 4 批、补算 33 批，全复用 37 批时不再编码。复验停 worker 两次、终止 Java 一次，恢复 11.901、11.887、10.776 秒；每轮连续 5 次鉴权成功，撤权旧链接 404。热模型回环演练，不含巡检等待。Python 63 项、Java 定向 13 项通过。下一阶段 MUS-073：Linux 启动、自动化测试和 CI；授权扩库与独立长测保留。回读后释放本阶段实施文件，B 保留唯一台账。

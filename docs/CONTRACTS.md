@@ -715,3 +715,7 @@ HTTP200/JSON/YouTube provider/iframe src同videoID/author URL通过才标oEmbed 
 - Linux B 验证槽：建库可传 `--job`，必须是所属槽的 0700 目录，与输入输出分开。目录级非阻塞 flock；只复用同一作业、相同构建源码和运行包、音频/证明与 ID 绑定完全匹配的完整批次。私有文件 SHA-256 用于查错，不防有本机写权限的恶意操作者。不同 job 目录是独立任务，不跨目录去重。
 - `scripts/discovery_release.py` 独占 B 验证栈；`current.json`（b-pair-v1）保存 JAR 摘要及 active、previous 的 manifest 相对路径、摘要、索引和模型版本。仅支持同一 B 绑定目录、同一 JAR 的索引发布。候选临时 worker 验双模式和空许可；仅回环 Java + worker 重启，鉴权、可见集合、Range 验收后原子提交。失败先恢复旧组合，再复核数据库；运行时回退成功将 previous 清空，标记 failed，避免往复重试。手动反向发布保留另一版本。维护期间需独占端口，不承诺无停机。
 - Java 超时断连后 worker 不重写 HTTP 响应；仅在开启追踪时记录内部 499，Java 对不可用仍返回 503。
+
+## MUS-073 · Linux 与 CI
+
+公开 CI 只使用一次性空库、显式 synthetic_fixture 与生成的本地测试数据。真实模型需在持有资产的私有 Linux 主机单独运行。仅回环静态站点转发 /api 至 Java，不映射上传路径。健康检查为私有运维命令，存活与就绪分开。不得由 PR 注入部署凭据。无浏览器 API、模型或索引格式变化。
