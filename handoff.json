@@ -1,9 +1,9 @@
 {
   "schema": "music-handoff-v1",
   "account": "b",
-  "published_at": "2026-12-28T23:24:31.952Z",
-  "source_branch": "codex/MUS-071-encoding-cache",
-  "source_sha": "c25264432b6b7e63221c596f69fcbc05ca6a2982",
+  "published_at": "2026-12-29T00:51:02.654Z",
+  "source_branch": "codex/MUS-072-recovery",
+  "source_sha": "a90447bcec6813a36131ab3819c08c8d81d569f5",
   "report_path": "docs/collaboration/account-b/latest.md",
-  "report_sha256": "b2ef85a6133204352ac1ba8db6ce3b85b56640c2d28ad644c2ab9c0fe2b63f61"
+  "report_sha256": "04b4bd25dcbed5cbb5d742d98c88da3e17438d6fb049173a77fb590c997aa337"
 }
