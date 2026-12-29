@@ -94,6 +94,65 @@ class DiscoveryHttpTest {
     private JsonNode body(MvcResult result) throws Exception { return json.readTree(result.getResponse().getContentAsByteArray()); }
     private String media() { return "/discovery/tracks/42/media?content_md5=" + md5 + "&content_sha256=" + sha; }
 
+    private String audioQuery() {
+        return """
+            {"query":{"kind":"audio","reference_track_id":"42"}}
+            """.strip();
+    }
+
+    @Test void audioRequiresExactlyOneCanonicalLibraryReference() throws Exception {
+        for (String id : List.of("42", "null", "true", "\"042\"", "\"0\"", "\"9223372036854775808\""))
+            assertEquals(400, search(audioQuery().replace("\"42\"", id), 2).getResponse().getStatus());
+        for (String extra : List.of("text", "query_audio_id", "content_sha256", "path", "reference_track_id"))
+            assertEquals(400, search(audioQuery().replace("}}", ",\"" + extra + "\":\"a\"}}"), 2).getResponse().getStatus());
+        assertEquals(400, search(audioQuery().replace("audio", "text"), 2).getResponse().getStatus());
+        assertEquals(401, search(audioQuery(), 0).getResponse().getStatus());
+        verifyNoInteractions(worker);
+    }
+
+    @Test void audioIdentifiesSourceIndependentlyOfCandidateFilters() throws Exception {
+        String filtered = audioQuery().replace("}}", "},\"filters\":{\"category_id\":\"9\"}}");
+        var result = search(filtered, 2);
+        assertEquals(200, result.getResponse().getStatus());
+        assertTrue(body(result).at("/data/results").isEmpty());
+        verify(worker).search(argThat(request -> !request.has("query_text") && request.path("allowed_tracks").isEmpty()
+                && "42".equals(request.at("/reference_track/track_id").asText())
+                && sha.equals(request.at("/reference_track/content_sha256").asText())
+                && md5.equals(request.at("/reference_track/content_md5").asText())
+                && bytes.length == request.at("/reference_track/content_bytes").asLong()));
+    }
+
+    @Test void hiddenSourceNotAvailableEvenToOwnerOrAdmin() throws Exception {
+        for (String state : List.of("pending", "rejected")) {
+            record.setApprovalStatus(state);
+            for (int viewer : List.of(1, 2, 3))
+                assertEquals(404, search(audioQuery(), viewer).getResponse().getStatus());
+        }
+        record.setApprovalStatus("approved");
+        record.setIsDeleted(true);
+        assertEquals(404, search(audioQuery(), 2).getResponse().getStatus());
+        verifyNoInteractions(worker);
+    }
+
+    @Test void revokedReferenceDiscardsWorkerResponse() throws Exception {
+        doAnswer(call -> { record.setApprovalStatus("rejected"); return response(); }).when(worker).search(any());
+        var result = search(audioQuery(), 2);
+        assertEquals(404, result.getResponse().getStatus());
+        assertFalse(body(result).path("data").has("results"));
+    }
+
+    @Test void sameLengthReferenceReplacementDuringSearchIsRejected() throws Exception {
+        doAnswer(call -> {
+            Files.write(root.resolve("fixture.mp3"), new byte[bytes.length]);
+            return response();
+        }).when(worker).search(any());
+        assertEquals(409, search(audioQuery(), 2).getResponse().getStatus());
+    }
+
+    @Test void workerMustNotReturnReferenceAsItsOwnMatch() throws Exception {
+        assertEquals(503, search(audioQuery(), 2).getResponse().getStatus());
+    }
+
     @Test void anonymousAndInvalidJwtUse401Envelope() throws Exception {
         MvcResult result = search(query(), 0);
         assertEquals(401, result.getResponse().getStatus());

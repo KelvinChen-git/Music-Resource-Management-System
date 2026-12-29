@@ -23,11 +23,21 @@ async function main() {
   })
   stage = 'login'
   await page.goto(origin + '/music')
-  await page.getByPlaceholder('Enter your email').fill(cfg.reader.email)
-  await page.getByPlaceholder('Enter your password').fill(cfg.reader.password)
-  await page.getByRole('button', {name:'Login', exact:true}).click()
   const panel = page.locator('.discovery-panel')
-  await panel.waitFor()
+  async function login(account) {
+    await page.getByPlaceholder('Enter your email').fill(account.email)
+    await page.getByPlaceholder('Enter your password').fill(account.password)
+    await page.getByRole('button', {name:'Login', exact:true}).click()
+    await panel.waitFor()
+  }
+  async function logout() {
+    await page.getByRole('button',{name:'账户菜单',exact:true}).click()
+    await page.getByText('退出登录',{exact:true}).click()
+    await page.getByPlaceholder('Enter your email').waitFor()
+    assert.equal(await page.locator('audio,.discovery-result').count(),0)
+    assert(await page.evaluate(()=>!localStorage.getItem('token') && !sessionStorage.getItem('token')))
+  }
+  await login(cfg.reader)
   async function search(mode, omitted) {
     stage = mode
     await panel.getByLabel('音乐描述',{exact:true}).fill(cfg.text)
@@ -136,19 +146,20 @@ async function main() {
     assert.equal(await panel.getByLabel('音乐描述',{exact:true}).inputValue(),cfg.text)
     checks.push('whole reference and return to text')
     stage = 'reference from library'
+    // The library lists the signed-in user's uploads. The reader owns no recordings.
+    await logout()
+    await login(cfg.owner)
+    assert.equal(await panel.locator('.reference-title,.discovery-result').count(),0)
+    assert.equal(await panel.getByLabel('音乐描述',{exact:true}).inputValue(),'')
     const song = page.locator('.album-title button').first()
     const title = await song.innerText()
     await song.click()
-    await similar(page.getByRole('button',{name:'找相似',exact:true}),'whole_track')
+    await similar(page.getByRole('button',{name:'找相似',exact:true}),'segment')
     assert.equal(await panel.locator('.reference-title').innerText(),title)
     checks.push('library detail reference')
   }
   stage = 'logout'
-  await page.getByRole('button',{name:'账户菜单',exact:true}).click()
-  await page.getByText('退出登录',{exact:true}).click()
-  await page.getByPlaceholder('Enter your email').waitFor()
-  assert.equal(await page.locator('audio,.discovery-result').count(),0)
-  assert(await page.evaluate(()=>!localStorage.getItem('token') && !sessionStorage.getItem('token')))
+  await logout()
   assert.deepEqual(issues,[])
   checks.push('logout cleared player, results and token')
   process.stdout.write(JSON.stringify({passed:true,checks}))

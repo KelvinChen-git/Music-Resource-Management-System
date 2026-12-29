@@ -173,7 +173,8 @@ def run_drill(output, browser, *, reference=False):
                         VITE_PROXY_TARGET=f'http://{HOST}:{client.number}', VITE_DEV_PORT=str(web)):
                 config = dict(port=web, browser=str(browser), orders=orders, text=QUERY['text'],
                               version=VERSION, model=MODEL_VERSION, references=references,
-                              reader=users['reader']['login'], admin=users['admin']['token'])
+                              reader=users['reader']['login'], owner=users['owner']['login'],
+                              admin=users['admin']['token'])
                 with (run / 'browser.log').open('x') as log:
                     result = subprocess.run(['node', ROOT / 'scripts/dev20_browser.cjs'],
                                             input=json.dumps(config).encode(), env=environment(), check=True,

@@ -41,6 +41,57 @@ class DiscoveryTest(unittest.TestCase):
     def rewrite(self, meta):
         (self.root / 'manifest.json').write_text(json.dumps(meta))
 
+    def audio_body(self, **overrides):
+        body = self.body()
+        del body['query_text']
+        ref = {k: v for k, v in self.tracks[0].items() if k != 'duration_ms'}
+        return {**body, 'reference_track': ref, **overrides}
+
+    def test_audio_uses_whole_vector_without_text_and_excludes_self_before_top_k(self):
+        # Query 1 is the first basis vector. Candidate 3 has one strong clip but lower mean.
+        self.set_scores('2', [(.6, 1)] * 5)
+        self.set_scores('3', [(.1, 1), (.9, 1)] + [(.1, 1)] * 3)
+        for mode, winner in [('whole_track', '2'), ('segment', '3')]:
+            result = self.index.search(self.audio_body(top_k=1, retrieval_mode=mode), None)
+            self.assertEqual([r['track_id'] for r in result['results']], [winner])
+            self.assertEqual(result['timings_ms']['query_encoding'], 0)
+        self.assertEqual(result['results'][0]['segments'][0]['start_ms'], 5000)
+
+    def test_audio_reference_is_separate_from_filtered_candidates(self):
+        allowed = self.body()['allowed_tracks']
+        result = self.index.search(self.audio_body(allowed_tracks=allowed[1:]), None)
+        self.assertEqual([r['track_id'] for r in result['results']], ['2', '3'])
+        self.index.tracks['2']['content_sha256'] = self.index.tracks['1']['content_sha256']
+        allowed[2]['content_bytes'] += 1
+        self.assertEqual(self.index.search(self.audio_body(allowed_tracks=allowed), None)['results'], [])
+
+    def test_audio_rejects_mixed_or_untrusted_queries(self):
+        body = self.audio_body()
+        for update in ({'query_text': 'text'}, {'reference_track': None}, {'reference_track': '1'},
+                       {'reference_track': dict(body['reference_track'], path='/ignored')},
+                       {'reference_track': dict(body['reference_track'], track_id='01')},
+                       {'reference_track': dict(body['reference_track'], content_bytes=True)}):
+            with self.assertRaises(DiscoveryError) as error:
+                self.index.search({**body, **update}, None)
+            self.assertEqual(error.exception.status, 400)
+
+    def test_audio_missing_or_stale_reference_fails_even_with_no_results(self):
+        body = self.audio_body(allowed_tracks=[])
+        for update in ({'track_id': '999'}, {'content_md5': 'f'*32}, {'content_bytes': 23},
+                       {'content_sha256': 'a'*64}):
+            with self.assertRaises(DiscoveryError) as error:
+                self.index.search({**body, 'reference_track': {**body['reference_track'], **update}}, None)
+            self.assertEqual((error.exception.status, error.exception.kind), (409, 'reference_unavailable'))
+
+    def test_private_http_audio_requires_auth_and_handles_version_mismatch(self):
+        port = self.server()
+        body = json.dumps(self.audio_body())
+        self.assertEqual(self.request(port, body, secret='invalid')[0], 401)
+        self.assertEqual(self.request(port, json.dumps(self.audio_body(index_version='old')))[0], 503)
+        status, result = self.request(port, body)
+        self.assertEqual(status, 200)
+        self.assertEqual([r['track_id'] for r in result['results']], ['2', '3'])
+
     def test_exact_segment_results_and_nondoverlapping_times(self):
         result = self.index.search(self.body(), self.encoder)
         self.assertEqual([r['track_id'] for r in result['results']], ['1', '2', '3'])
