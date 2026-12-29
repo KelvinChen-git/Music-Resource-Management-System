@@ -1,9 +1,9 @@
 {
   "schema": "music-handoff-v1",
   "account": "b",
-  "published_at": "2026-12-29T00:51:02.654Z",
-  "source_branch": "codex/MUS-072-recovery",
-  "source_sha": "a90447bcec6813a36131ab3819c08c8d81d569f5",
+  "published_at": "2026-12-29T01:09:20.475Z",
+  "source_branch": "codex/MUS-073-linux-ci",
+  "source_sha": "3013dd7f48b1b678b5a4823fc1d722eec69762fc",
   "report_path": "docs/collaboration/account-b/latest.md",
-  "report_sha256": "04b4bd25dcbed5cbb5d742d98c88da3e17438d6fb049173a77fb590c997aa337"
+  "report_sha256": "6be5611d2f4a3b8eeb931cc9862dfe1d8549c0dbdc5d25a6e6478d7f2710a8b1"
 }
