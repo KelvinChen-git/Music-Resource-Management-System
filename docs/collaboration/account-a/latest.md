@@ -1,5 +1,11 @@
 # 账号 A 最新交接
 
+## MUS-074-A · 20 首私有开发录音复验
+
+- 继续在 `codex/MUS-074-a-monitoring` 独立验证，基线 `22e8ec5559eb673f2ddbdb6ff760e72540072f56`。A 提供增量供 review，B 保持集成与唯一台账职责。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码仍为 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`，前 A feed 为 `1022f4f66c623cf854171d1a9c04ef25b2f8e3b8`。交付 SHA 见本次 handoff.json 的 source_sha。
+- 新增 scripts 下 prepare_discovery_dev20.py、verify_discovery_dev20.py 与 test_discovery_dev20.py。制备及建库 `a64752f`，输入加固和历史回放 `594f716`。使用已有 MUS-032/033 音频与来源记录，按 MUS-035 子集独立重算。20 首、624 窗、189 项真实 HTTP 断言通过，复用 166 批后索引相同。8 条开发描述的双模式 16 份排序、320 个首选时间段一致。本机 Python 93 项通过。[证据、复验和限制](../../verification/MUS-074-A-dev20.md)。
+- 这批单作者样本只验证实现一致性，没有质量提升或线上 P95 结论。未训练、未动公开 API、UI、数据库、模型与 main。历史导入记录不能替代当前权限，私有文件不随 Git 交付。真实 Linux 部署告警复验仍依赖 B 环境。B 如接入更大真实集，先独立核验来源、上传、审核和撤权。交付后释放本轮文件。
+
 ## MUS-074-A · 部署检查与监控增量
 
 - 按用户本次“读取 B 的交接报告，继续开发”指示，A 在独立分支 `codex/MUS-074-a-monitoring` 提供可审核增量。任务状态 review，集成与唯一 STATUS 仍由 B 负责，原转交记录见下。无新角色移交。
