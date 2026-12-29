@@ -1,5 +1,12 @@
 # 账号 A 最新交接
 
+## MUS-075-A · 真实 20 首上传、检索与撤权
+
+- 用户在本轮明确授权 A 在独立分支继续开发，B 保留集成和唯一台账。此次只调整 A 可独立开发的范围，未接管 B 的集成、部署和 STATUS。请 B 在自己的台账记录该分工。历史转交保留下文。
+- review，分支 `codex/MUS-075-a-dev20-e2e`，基线 `56f6bb84ba3095e3fca41194e146480a307ee139`，交付 SHA 取本次 handoff.json 的 source_sha。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 基线 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`，前 A feed `6f89d4fefcde0025eb68d4a379951b430a2e4328`。
+- 增量仅占用 scripts 下 dev20_stack.py、dev20_browser.cjs、verify_dev20_stack.py、test_discovery_dev20_stack.py、本报告和[复验文档](../../verification/MUS-075-A.md)。上传绑定 `48f5626`，端到端检查 `2ad1a4c`。独立 MySQL 空库、Java 审核、CLAP、Vue 和 Chrome 实测 20 首、624 窗、双模式、20 次范围校验、拒绝后 19 首、旧链接 404、前十补位、恢复及退出均通过。本机 Java 两种选择各 345、前端 89、Python 100 项通过。首次浏览器管道失败和修复见报告。
+- 无公开契约、依赖锁、UI、迁移、模型或 main 变更。A 私有输入和临时库不随 Git 交付，服务已停止。无正式质量或性能结论，未在 B 的 Linux 运行。下一步建议 B 复核本次提交及部署权限边界，独立核验可扩充的多作者来源。交付后释放本轮文件。
+
 ## MUS-074-A · 20 首私有开发录音复验
 
 - 继续在 `codex/MUS-074-a-monitoring` 独立验证，基线 `22e8ec5559eb673f2ddbdb6ff760e72540072f56`。A 提供增量供 review，B 保持集成与唯一台账职责。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码仍为 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`，前 A feed 为 `1022f4f66c623cf854171d1a9c04ef25b2f8e3b8`。交付 SHA 见本次 handoff.json 的 source_sha。
