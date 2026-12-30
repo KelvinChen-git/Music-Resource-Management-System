@@ -30,6 +30,12 @@ class QueryAudioTest(unittest.TestCase):
     def test_mp3_length_from_actual_decoder(self):
         self.assertEqual(len(decode_query(tone(44100*2, 44100, fmt='MP3'))), SAMPLE_RATE * 2)
 
+    def test_mp3_matches_one_pass_after_multiple_block_boundaries(self):
+        raw = tone(SAMPLE_RATE * 5, SAMPLE_RATE, fmt='MP3')
+        expected, rate = sf.read(BytesIO(raw), dtype='float32')
+        self.assertEqual(rate, SAMPLE_RATE)
+        np.testing.assert_array_equal(decode_query(raw), expected)
+
     def test_duration_by_one_frame(self):
         for frames in (7999, 30*8000+1):
             with self.assertRaises(DiscoveryError) as exc:

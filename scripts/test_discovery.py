@@ -92,6 +92,29 @@ class DiscoveryTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual([r['track_id'] for r in result['results']], ['2', '3'])
 
+    def test_temporary_vector_is_exclusive_finite_and_unit_length(self):
+        body = self.body()
+        del body['query_text']
+        valid = [1.0] + [0.0]*511
+        result = self.index.search(dict(body, reference_vector=valid), None)
+        self.assertEqual(result['results'][0]['track_id'], '1')
+        for invalid in ([0]*512, [float('nan')] + valid[1:], valid[1:], [True]+valid[1:], 'path'):
+            with self.assertRaises(DiscoveryError):
+                self.index.search(dict(body, reference_vector=invalid), None)
+        with self.assertRaises(DiscoveryError):
+            self.index.search(self.audio_body(reference_vector=valid), None)
+
+    def test_encoding_route_refuses_anonymous_and_synthetic(self):
+        port = self.server()
+        for token, expected in (('invalid', 401), ('s'*64, 503)):
+            conn = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+            try:
+                conn.request('POST', '/internal/encode-audio', b'bytes',
+                             {'Content-Type': 'application/octet-stream', 'Authorization': 'Bearer ' + token})
+                self.assertEqual(conn.getresponse().status, expected)
+            finally:
+                conn.close()
+
     def test_exact_segment_results_and_nondoverlapping_times(self):
         result = self.index.search(self.body(), self.encoder)
         self.assertEqual([r['track_id'] for r in result['results']], ['1', '2', '3'])

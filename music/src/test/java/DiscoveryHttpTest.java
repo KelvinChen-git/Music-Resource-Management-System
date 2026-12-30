@@ -102,6 +102,29 @@ class DiscoveryHttpTest {
             """.strip();
     }
 
+    @Test void privateUploadRefusesExtraPartsAndPublicVectors() throws Exception {
+        var response = mvc.perform(multipart("/discovery/query-audio")
+                .file("file", bytes).file("file", bytes)
+                .header("Authorization", "Bearer " + token(2))).andReturn();
+        assertEquals(400, response.getResponse().getStatus());
+        String id = UUID.randomUUID().toString();
+        String sample = "{\"query\":{\"kind\":\"audio\",\"query_audio_id\":\"" + id + "\"}}";
+        assertEquals(404, search(sample, 2).getResponse().getStatus());
+        assertEquals(400, search(sample.replace(id, "../upload"), 2).getResponse().getStatus());
+        assertEquals(400, search(sample.replace("}}", ",\"text\":\"extra\"}}"), 2).getResponse().getStatus());
+        assertEquals(400, search(sample.replace("query_audio_id","reference_vector"), 2).getResponse().getStatus());
+        verifyNoInteractions(worker);
+    }
+
+    @Test void uploadStatusRequiresLoginAndActiveAccount() throws Exception {
+        String path = "/discovery/query-audio/" + UUID.randomUUID();
+        assertEquals(401, mvc.perform(get(path)).andReturn().getResponse().getStatus());
+        other.setIsLocked(true);
+        assertEquals(403, mvc.perform(get(path).header("Authorization", "Bearer " + token(2)))
+                .andReturn().getResponse().getStatus());
+        verifyNoInteractions(worker);
+    }
+
     @Test void audioRequiresExactlyOneCanonicalLibraryReference() throws Exception {
         for (String id : List.of("42", "null", "true", "\"042\"", "\"0\"", "\"9223372036854775808\""))
             assertEquals(400, search(audioQuery().replace("\"42\"", id), 2).getResponse().getStatus());
