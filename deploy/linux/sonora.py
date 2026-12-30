@@ -154,6 +154,19 @@ def ready(info, index, count=2, *, probe=None):
         probe.search_ms[mode].append(elapsed_ms)
 
 
+def supervised_ready(info, index):
+    # The single worker permit is shared with async audio encoding. A busy
+    # response alone must not cause a cold restart of an otherwise healthy pair.
+    for attempt in range(3):
+        probe = Probe()
+        try:
+            return ready(info, index, probe=probe)
+        except DiscoveryError:
+            if attempt == 2 or probe.stage != 'search' or probe.search_status != 503:
+                raise
+            time.sleep(2 ** attempt)
+
+
 def load(name):
     raw = regular(release_dir(name)/'release.json').read_bytes()
     info = strict_json(raw)
@@ -211,7 +224,7 @@ def run(args):
         def supervise(processes, target, index, previous, begin):
             try:
                 require(all(p.poll() is None for p in processes))
-                ready(target, index)
+                supervised_ready(target, index)
             except Exception:
                 if not previous:
                     raise

@@ -63,6 +63,8 @@ public class DiscoveryClient {
                         throw new DiscoveryException(response.statusCode(), kind, "音频处理失败");
                     throw DiscoveryException.unavailable();
                 }
+                if (!upload && response.statusCode() == 503 && data != null && "busy".equals(data.path("error_type").asText()))
+                    throw DiscoveryException.unavailable(true); // Preserve public error; classify internally.
                 if (!upload && response.statusCode() == 409 && data != null && body.has("reference_track")
                         && "reference_unavailable".equals(data.path("error_type").asText()))
                     throw new DiscoveryException(409, "reference_unavailable", "参考歌曲尚未索引或内容已变化，请稍后再试");

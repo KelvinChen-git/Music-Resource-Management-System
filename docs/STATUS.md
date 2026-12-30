@@ -1,8 +1,10 @@
 # 项目状态与交接
 
-最后更新：2026-12-28（America/Chicago）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 暂停开发和台账写入；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
+最后更新：2026-12-29（America/Chicago）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 按本次交接在独立分支提供增量，不写台账；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
 
 ## 当前 B 检查点与交付
+
+- **MUS-078 / B / in_progress**：codex/MUS-078-b-integration，基线为 A 32699e23be392ed641b746751df9c262c82726d1（继承 B 3013dd7f48b1b678b5a4823fc1d722eec69762fc），ack A 5413fe4cc01f33bde0e1efe6fe614e555aef0a23，前 B feed 6276f9858d9d2e018b47a6559a7e26ec4e85d402。范围：A 074–077 集成复核；deploy/linux、scripts 下监控与音频复验、discovery Java/Python、对应测试、CI、AGENTS、README、CONTRACTS、STATUS、B latest、operations 及 verification/MUS-078*。验收：Linux 真实双模式监控/告警、库内及临时音频复验、异账号及撤权拒绝、MP3/WAV 偏移对照、运行指标；不改表、锁、模型或 main。
 
 - **MUS-073 / B / review**：codex/MUS-073-linux-ci，base a90447bcec6813a36131ab3819c08c8d81d569f5，前 B feed a04bb464d7697223d89fb87fd70635ed054637e3，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 .github/workflows、deploy/linux、scripts 下 CI / discovery 浏览器和探针、README、CONTRACTS、STATUS、B latest、docs/operations/discovery.md 和 verification/MUS-073*。验收：JDK17 / Node22 / Python3.12、合成空库和桌面与窄屏浏览器检查，独立 Linux 静态前端与真实模型栈启动、就绪、重启和回退，公开 CI 不带私有资产。保留接口、库表、依赖锁与 UI。
 - **073 实测：** [实测报告](verification/MUS-073.md) / [JSON](verification/MUS-073.json) / [操作手册](operations/discovery.md)。构建 592e32a，工作流 cb8b6ba，部署 fc14aec，修复 d623921。Java 345、Node 89、Python 74 项通过，合成空库 43 项 API、14 项浏览器检查通过。真实 CLAP 单机启动 31.10 秒、R2 切换 31.82 秒、强停 worker 后恢复 R1 并连过 5 次鉴权查询 32.22 秒，指针重启 30.97 秒。GitHub 托管 CI 运行、systemd 实机托管及云端 CD 尚未验证。下一阶段 MUS-074：结构化指标、监控与部署检查，不创建付费资源。回读后释放实施路径，B 保留唯一台账。

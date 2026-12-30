@@ -42,6 +42,7 @@ def stack(run, java_home, nginx, jar, dist, index, meta, *, fixture=False):
                       TRANSFORMERS_OFFLINE='1', OMP_NUM_THREADS='2', MKL_NUM_THREADS='2',
                       OPENBLAS_NUM_THREADS='1')
     java_env = {**child_env(), **config, 'MUSIC_DISCOVERY_SECRET': key,
+                'LOGGING_LEVEL_SONORA_METRICS': 'DEBUG',
                 'MUSIC_DISCOVERY_ENABLED': 'true', 'MUSIC_DISCOVERY_ALLOW_SYNTHETIC': str(fixture).lower(),
                 'MUSIC_DISCOVERY_INDEX_VERSION': meta['index_version'],
                 'MUSIC_DISCOVERY_MODEL_VERSION': meta['model_version'],

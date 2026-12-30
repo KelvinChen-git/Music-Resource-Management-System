@@ -15,6 +15,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/discovery")
 public class DiscoveryController {
+    private static final org.slf4j.Logger METRICS = org.slf4j.LoggerFactory.getLogger("sonora.metrics");
     private final DiscoveryService service;
     private final ObjectMapper json;
     public DiscoveryController(DiscoveryService service, ObjectMapper mapper) {
@@ -54,8 +55,23 @@ public class DiscoveryController {
         catch (DiscoveryException e) { throw e; }
         catch (Exception e) { throw DiscoveryException.invalid(); }
         Map<String, Object> result;
+        long started = System.nanoTime();
+        int status = 500;
+        boolean busy = false;
         try (var ignored = MDC.putCloseable("discoveryTrace", requestId)) {
             result = service.search(query);
+            status = 200;
+        } catch (DiscoveryException error) {
+            status = error.status;
+            busy = error.busy;
+            throw error;
+        } catch (ResponseStatusException error) {
+            status = error.getStatusCode().value();
+            throw error;
+        } finally {
+            String source = query.text() != null ? "text" : query.referenceTrackId() != null ? "library" : "upload";
+            METRICS.debug("sonora_query_v1 at={} source={} mode={} status={} busy={} us={}",
+                    System.currentTimeMillis(), source, query.mode(), status, busy, (System.nanoTime() - started) / 1000);
         }
         result.put("request_id", requestId);
         return ResponseEntity.ok().header("Cache-Control", "private, no-store").header("Vary", "Authorization")

@@ -3,7 +3,7 @@ name: Sonora verification
 on:
   pull_request:
   push:
-    branches: [main, "codex/MUS-073-linux-ci", "codex/MUS-074-a-monitoring"]
+    branches: [main, "codex/MUS-073-linux-ci", "codex/MUS-074-a-monitoring", "codex/MUS-078-b-integration"]
   workflow_dispatch:
 
 permissions:
