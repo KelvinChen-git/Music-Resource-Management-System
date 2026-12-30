@@ -1,0 +1,36 @@
+{
+  "schema": "sonora-alignment-plan-v1",
+  "base_sha": "91d8f913c666345c93e0ee886eccbe350858b32c",
+  "feature_sha256": "b435475058b8dc1c2090ff3c4e443c65362565dedb8e1e7695033d2a3fbda666",
+  "regression": [
+    5000,
+    6000,
+    7500,
+    15000,
+    16000,
+    17500
+  ],
+  "unseen": [
+    32137,
+    48995,
+    65783,
+    84129,
+    104246,
+    131452
+  ],
+  "formats": [
+    "WAV",
+    "MP3"
+  ],
+  "duration_ms": 10000,
+  "algorithm": "log-delta-v1",
+  "hop_ms": 10,
+  "bands": 24,
+  "min_score": 0.78,
+  "min_margin": 0.08,
+  "exclusion_ms": 250,
+  "tolerance_ms": 2500,
+  "negative": "remove-source-before-ranking",
+  "fallback": "retain-clap-start",
+  "candidate": "segment-top-1"
+}
