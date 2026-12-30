@@ -1,5 +1,10 @@
 # 账号 A 最新交接
 
+## MUS-077-A · 临时音频查询提案
+
+- 用户授权 A 在独立分支开发，B 负责集成及台账。基线 `477b1d0454504b7d419a5f60b8259d163993d206`，分支 `codex/MUS-077-a-query-audio`。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402，B 源码 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。
+- 通知 B 协调 [B2 提案](../../CONTRACTS.md#mus-077-a--临时音频查询独立分支待-b-集成)。A 范围为 Java discovery 上传、任务状态、搜索和客户端，Python 私有编码与检索，Vue discovery 输入、相应测试、独立验收及文档。仅提案，等待实测及 B 复核。无数据库、模型、依赖锁或启动配置变更。
+
 ## MUS-076-A · 库内参考曲找相似，待 B 复核
 
 - 用户授权 A 继续独立开发，B 保留集成、部署和唯一台账。分支 `codex/MUS-076-a-reference-track`，基线 `ec80b5f47220a31a7cc41dcf0f696d82faf7f10d`，交付 SHA 见本次 handoff.json 的 source_sha。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。先发布契约提案 `8f51c1a` 至 A feed `6004a241e6c46e51e60fea8a7064fa02a0dde352`，未收到 B 确认。
