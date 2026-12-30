@@ -20,24 +20,19 @@ def decode_query(raw):
             rate = stream.samplerate
             require(8000 <= rate <= 192000 and stream.channels in (1, 2),
                     'Unsupported audio properties', 415, 'unsupported_audio')
-            # Read to actual EOF, including the first excess sample. MP3 header estimates vary.
-            chunks, frames = [], 0
-            buffer = np.empty((65536, stream.channels), dtype=np.float32)
-            while True:
-                block = stream.read(out=buffer[:min(65536, 30 * rate + 1 - frames)])
-                if not len(block):
-                    break
-                frames += len(block)
-                require(frames <= 30 * rate, 'Maximum duration is 30 seconds', 400, 'invalid_duration')
-                require(np.isfinite(block).all(), 'Invalid samples', 400, 'invalid_audio')
-                chunks.append(block.mean(axis=1))
-            require(frames >= rate, 'Minimum duration is one second', 400, 'invalid_duration')
+            # One bounded read avoids MP3 decoder repositioning between small reads.
+            # Use actual EOF or the first excess sample, never the header's frame estimate.
+            buffer = np.empty((30 * rate + 1, stream.channels), dtype=np.float32)
+            block = stream.read(out=buffer)
+            frames = len(block)
+            require(rate <= frames <= 30 * rate, 'Expected 1 to 30 seconds', 400, 'invalid_duration')
+            require(np.isfinite(block).all(), 'Invalid samples', 400, 'invalid_audio')
+            samples = block.mean(axis=1)
     except DiscoveryError:
         raise
     except (RuntimeError, ValueError, OSError):
         raise DiscoveryError(415, 'unsupported_audio', 'Unreadable audio') from None
 
-    samples = np.concatenate(chunks)
     require(np.isfinite(samples).all() and np.any(samples), 'Empty audio signal', 400, 'invalid_audio')
     if rate != SAMPLE_RATE:
         import librosa

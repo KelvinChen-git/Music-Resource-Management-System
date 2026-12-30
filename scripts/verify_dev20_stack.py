@@ -172,7 +172,7 @@ def run_drill(output, browser, *, reference=False, upload=False):
             sample = None
             if upload:
                 from dev20_audio_checks import verify_uploads
-                checks, sample = verify_uploads(client, users, tracks, query)
+                checks, sample = verify_uploads(client, users, tracks, query, index, worker, secret)
                 print('private MP3 and WAV queries passed', flush=True)
             web = port()
             args = ['node', 'node_modules/vite/bin/vite.js', 'preview', '--outDir', base / 'dist',
