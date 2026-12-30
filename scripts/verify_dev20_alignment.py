@@ -14,21 +14,7 @@ from discovery_alignment import locate, signature
 from discovery_audio import decode_query, encode_query
 from discovery_build import ROOT, checked_catalog, decode_audio, new_output, private_path, write_json
 from discovery_index import ClapTextEncoder, DiscoveryIndex, SAMPLE_RATE, file_hash, require
-
-MANIFEST = '3fc1df924c2ec3dc8e44350e7cff19bd5bef3332c94888bde600fe41a9f89d64'
-# Label, start in ms, duration in seconds, libmp3lame bitrate or SoundFile format.
-CASES = (
-    ('wav', 5000, 10, 'WAV'),
-    ('mp3', 5000, 10, 'MP3'),
-    ('cbr64', 5000, 10, 64),
-    ('cbr128', 5000, 10, 128),
-    ('cbr192', 5000, 10, 192),
-    ('offset_wav', 17373, 10, 'WAV'),
-    ('offset_mp3', 17373, 10, 'MP3'),
-    ('noise20', 17373, 10, 'MP3'),
-    ('short5', 17373, 5, 'MP3'),
-    ('short3', 17373, 3, 'MP3'),
-)
+from report_dev20_alignment import CASES, MANIFEST, summarize
 
 
 def noisy(samples, number):
@@ -75,7 +61,7 @@ def scan(raw, samples, ids, references):
     query = signature(pcm)
     matches, elapsed = [], []
     for tid in ids:
-        matches.append(locate(references[tid], query).start_ms)
+        matches.append(locate(references[tid], query))
         elapsed.append(perf_counter_ns() - start)
     return matches, elapsed[0], elapsed[-1]
 
@@ -87,8 +73,13 @@ def measure(raw, samples, source, encoder, index, allowed, references):
     # Re-run ranking with the source excluded, so the sixth song can enter the shortlist.
     other, _ = candidates(index, vector, [r for r in allowed if r['track_id'] != source])
     negative, _, _ = scan(raw, samples, other, references)
-    return dict(rank=ids.index(source) + 1 if source in ids else None, clap_ms=clap,
-                estimates_ms=matches, excluded_ms=negative, first_ns=first_ns, five_ns=five_ns)
+    # Diagnostic only, after both searches. Never use source confidence to pick a winner.
+    position = ids.index(source) if source in ids else None
+    match = matches[position] if position is not None else None
+    return dict(rank=None if position is None else position + 1, clap_ms=clap,
+                estimates_ms=[m.start_ms for m in matches], excluded_ms=[m.start_ms for m in negative],
+                source_score=match.score if match else None, source_margin=match.margin if match else None,
+                first_ns=first_ns, five_ns=five_ns)
 
 
 def run(output):
@@ -137,6 +128,7 @@ def run(output):
                   ffmpeg=subprocess.check_output(['ffmpeg', '-version'], text=True).splitlines()[0],
                   signature_bytes=sum(x.nbytes for x in references.values()), rows=rows)
     print(write_json(out/'replay.json', report))
+    print(summarize(report)['total'])
 
 
 if __name__ == '__main__':
