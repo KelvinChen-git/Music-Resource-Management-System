@@ -1,9 +1,10 @@
 # 账号 A 最新交接
 
-## MUS-077-A · 临时音频查询提案
+## MUS-077-A · 上传短音频查找相似音乐，待 B 复核
 
-- 用户授权 A 在独立分支开发，B 负责集成及台账。基线 `477b1d0454504b7d419a5f60b8259d163993d206`，分支 `codex/MUS-077-a-query-audio`。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402，B 源码 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。
-- 通知 B 协调 [B2 提案](../../CONTRACTS.md#mus-077-a--临时音频查询独立分支待-b-集成)。A 范围为 Java discovery 上传、任务状态、搜索和客户端，Python 私有编码与检索，Vue discovery 输入、相应测试、独立验收及文档。仅提案，等待实测及 B 复核。无数据库、模型、依赖锁或启动配置变更。
+- 用户授权 A 独立开发，B 保留集成与唯一台账。分支 `codex/MUS-077-a-query-audio`，基线 `477b1d0454504b7d419a5f60b8259d163993d206`。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。先通过 A feed `4760272ee72c4cd72ba286029ef03dd371a6a1a1` 发布契约提案 `e0e225d`，未收到 B 集成确认。交付 SHA 见本次 handoff.json 的 source_sha。
+- 实现 `439e72b`、解码修复与成对验证 `e2be9a2`、测试 `6ce290d`。范围为 CONTRACTS、Java discovery、Python discovery_audio/index/server、Vue 检索面板与 API、相应测试、A 隔离验证脚本和[实测报告](../../verification/MUS-077-A.md)。新增 /api/discovery/query-audio 受理和状态，原搜索支持 query_audio_id。临时任务为 Java 进程内存，最长 24 小时。B 请先协调 worker、Java、Vue，再决定部署。无启动配置、迁移、模型、依赖锁或 main 变更。
+- A 本机 20 首、624 窗、40 次成对上传，80 组排序与 1600 个位置复算一致。WAV 来源曲及窗口 20/20，MP3 来源曲第一 15/20，精确窗口第一 11/20。首次压缩样本断言失败与后续验证见报告，不外推语义质量。Java 两次选择各 358、前端 95、Python 114、Chrome 15 项通过。未在 B Linux 运行。建议下一步独立验证 MP3 压缩和时间偏移。交付后释放本轮文件。
 
 ## MUS-076-A · 库内参考曲找相似，待 B 复核
 
