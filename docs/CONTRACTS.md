@@ -720,18 +720,18 @@ HTTP200/JSON/YouTube provider/iframe src同videoID/author URL通过才标oEmbed 
 
 公开 CI 只使用一次性空库、显式 synthetic_fixture 与生成的本地测试数据。真实模型需在持有资产的私有 Linux 主机单独运行。仅回环静态站点转发 /api 至 Java，不映射上传路径。健康检查为私有运维命令，存活与就绪分开。不得由 PR 注入部署凭据。无浏览器 API、模型或索引格式变化。
 
-## MUS-076-A · 库内参考曲检索（独立分支待 B 集成）
+## MUS-076-A · 库内参考曲检索（MUS-078 已集成）
 
-A 的分支提案具体化 B1 / B2 的第一步。既有文字请求、响应、模型、索引格式和媒体接口保持兼容。仅供 B 协调集成，未在主线或 B 环境启用。
+A 的分支提案具体化 B1 / B2 的第一步。既有文字请求、响应、模型、索引格式和媒体接口保持兼容。已在 B 私有 Linux 环境验证。下述二选一为 076 范围；077 增加第三种输入，三者互斥。
 
 - 沿用鉴权 `POST /api/discovery/search`。例如 `{"query":{"kind":"audio","reference_track_id":"17"},"retrieval_mode":"segment","top_k":10}`。ID 是规范正十进制 Long 字符串。严格二选一，不能同时传 text、其他音频字段、文件或 URL。本步不接受 query_audio_id。
 - 分类和标签只筛选结果。Java 在请求前与返回前独立复核参考曲的可见性、完整上传和实际文件身份。未审核、删除或不可见的参考曲返回 404。可见但内容不符或没有匹配索引返回 409。沿用账号和媒体鉴权，权限变化不得泄漏排名。
 - 私有 worker 在相同版本、模式、top_k 和 allowed_tracks 字段之外，严格接收 query_text 或 reference_track 二选一。reference_track 由 Java 构造，包含 track_id、content_md5、content_bytes 和 content_sha256，不能由客户端直传。worker 按真实索引核对四项，缺失或过期返回 409 reference_unavailable。先排除参考曲及相同 SHA-256 内容，再截取前 k。不足 k 不补无权结果。无其他候选成功返回空列表。
 - 查询向量取参考曲已归一化的整曲向量。whole_track 按候选整曲余弦，segment 按候选窗口余弦最大值。沿用现有并列和不重叠试听片段规则。音频路径不调用文字编码或文字缓存，不执行重新训练、上传或解码。结果和时间字段沿用现有搜索契约，query_encoding 为 0。合成测试只能用于流程验证。
 
-## MUS-077-A · 临时音频查询（独立分支待 B 集成）
+## MUS-077-A · 临时音频查询（MUS-078 已集成）
 
-B2 的短音频分支提案。保留已有文字、库内参考、过滤、播放和鉴权方式。B 负责协调集成，未部署。
+B2 的短音频分支提案。保留已有文字、库内参考、过滤、播放和鉴权方式。已在 B 私有 Linux 环境验证，未发布到公网。
 - JWT 鉴权 `POST /api/discovery/query-audio` 只接受 multipart 单个 `file` 文件，非空 MP3 或 WAV，最多 10 MiB。按实际解码核验 1–30 秒、8–192 kHz、单声道或立体声。格式不支持 415，超限 413，无效请求 400。通过初检返回 202，data 包含随机 UUID 字符串 query_audio_id 和 status=queued。实际解码失败通过状态报告，不能仅凭扩展名或 MIME 判定。
 - 本人 `GET /api/discovery/query-audio/{id}` 查询 queued、processing、ready 或 failed。失败仅返回安全 error_type。ready 可用 `POST /api/discovery/search` 的 `{"query":{"kind":"audio","query_audio_id":"…"}}`，与 reference_track_id、文字及其他输入互斥。查询前、返回前复核账号及所有权。未就绪或失败 409，未知、他人、已过期 404。所有响应禁止缓存。
 - Java 单实例有界队列负责异步编码，超额 429，服务不可用 503。仅本地内存保存任务，编码完成或失败即释放音频缓冲，不持久化原始媒体或加入索引。状态和向量自提交起最长可用 24 小时，过期立即失效并定期清理，进程重启失效。禁止日志记录文件、向量、凭据及原始文件名。多实例需另行协调。

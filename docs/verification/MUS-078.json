@@ -1,0 +1,450 @@
+{
+  "healthy": {
+    "schema": "sonora-deployment-check-v1",
+    "at": "2026-12-30T00:34:32.884943+00:00",
+    "rounds": 3,
+    "max_p95_ms": null,
+    "alerts": [],
+    "release": {
+      "name": "b78",
+      "build_sha": "7405fb4a1893fc952f2a0a250bf30b606a5a52ec",
+      "index": "mus078-real-01",
+      "model": "clap-A-fae3e9c0-identity-fulltext256-v1"
+    },
+    "search": {
+      "segment": {
+        "validated": 3,
+        "p50_ms": 632.022,
+        "p95_ms": 655.891,
+        "p99_ms": 655.891
+      },
+      "whole_track": {
+        "validated": 3,
+        "p50_ms": 601.726,
+        "p95_ms": 634.947,
+        "p99_ms": 634.947
+      }
+    },
+    "elapsed_ms": 4237.467,
+    "ok": true
+  },
+  "wrong_target": {
+    "schema": "sonora-deployment-check-v1",
+    "at": "2026-12-30T00:34:37.336720+00:00",
+    "rounds": 1,
+    "max_p95_ms": null,
+    "alerts": [
+      {
+        "stage": "target",
+        "timeout": false
+      }
+    ],
+    "search": {
+      "segment": {
+        "validated": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "p99_ms": null
+      },
+      "whole_track": {
+        "validated": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "p99_ms": null
+      }
+    },
+    "elapsed_ms": 0.246,
+    "ok": false
+  },
+  "forced_threshold": {
+    "schema": "sonora-deployment-check-v1",
+    "at": "2026-12-30T00:34:37.601856+00:00",
+    "rounds": 1,
+    "max_p95_ms": 0.001,
+    "alerts": [
+      {
+        "stage": "latency",
+        "mode": "segment"
+      },
+      {
+        "stage": "latency",
+        "mode": "whole_track"
+      }
+    ],
+    "release": {
+      "name": "b78",
+      "build_sha": "7405fb4a1893fc952f2a0a250bf30b606a5a52ec",
+      "index": "mus078-real-01",
+      "model": "clap-A-fae3e9c0-identity-fulltext256-v1"
+    },
+    "search": {
+      "segment": {
+        "validated": 1,
+        "p50_ms": 756.622,
+        "p95_ms": 756.622,
+        "p99_ms": 756.622
+      },
+      "whole_track": {
+        "validated": 1,
+        "p50_ms": 605.022,
+        "p95_ms": 605.022,
+        "p99_ms": 605.022
+      }
+    },
+    "elapsed_ms": 1748.707,
+    "ok": false
+  },
+  "windows": 74,
+  "reference": {
+    "scores_checked": 4,
+    "revoked_reference": 404,
+    "preview": [
+      206,
+      404,
+      206
+    ]
+  },
+  "queries": [
+    {
+      "recording": 1,
+      "format": "WAV",
+      "start_ms": 5000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 5000,
+      "score": 0.9999999999999818,
+      "ready_ms": 722.83
+    },
+    {
+      "recording": 1,
+      "format": "MP3",
+      "start_ms": 5000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 0,
+      "score": 0.911080556587538,
+      "ready_ms": 526.22
+    },
+    {
+      "recording": 1,
+      "format": "WAV",
+      "start_ms": 6000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 5000,
+      "score": 0.9885150132730651,
+      "ready_ms": 741.5
+    },
+    {
+      "recording": 1,
+      "format": "MP3",
+      "start_ms": 6000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 0,
+      "score": 0.8965162791524306,
+      "ready_ms": 530.38
+    },
+    {
+      "recording": 1,
+      "format": "WAV",
+      "start_ms": 7500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 10000,
+      "score": 0.9716732041676803,
+      "ready_ms": 516.58
+    },
+    {
+      "recording": 1,
+      "format": "MP3",
+      "start_ms": 7500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 10000,
+      "score": 0.8914464312111411,
+      "ready_ms": 509.81
+    },
+    {
+      "recording": 1,
+      "format": "WAV",
+      "start_ms": 15000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.9999999999999817,
+      "ready_ms": 515.06
+    },
+    {
+      "recording": 1,
+      "format": "MP3",
+      "start_ms": 15000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 110000,
+      "score": 0.9015321948552303,
+      "ready_ms": 492.5
+    },
+    {
+      "recording": 1,
+      "format": "WAV",
+      "start_ms": 16000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 65000,
+      "score": 0.9798428070084391,
+      "ready_ms": 516.26
+    },
+    {
+      "recording": 1,
+      "format": "MP3",
+      "start_ms": 16000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 110000,
+      "score": 0.8999706246421795,
+      "ready_ms": 519.28
+    },
+    {
+      "recording": 1,
+      "format": "WAV",
+      "start_ms": 17500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 20000,
+      "score": 0.9832709283174151,
+      "ready_ms": 511.88
+    },
+    {
+      "recording": 1,
+      "format": "MP3",
+      "start_ms": 17500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 110000,
+      "score": 0.9198749013155574,
+      "ready_ms": 503.97
+    },
+    {
+      "recording": 2,
+      "format": "WAV",
+      "start_ms": 5000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 5000,
+      "score": 0.9999999999999774,
+      "ready_ms": 689.18
+    },
+    {
+      "recording": 2,
+      "format": "MP3",
+      "start_ms": 5000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 5000,
+      "score": 0.9052961996581292,
+      "ready_ms": 727.08
+    },
+    {
+      "recording": 2,
+      "format": "WAV",
+      "start_ms": 6000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 10000,
+      "score": 0.9779489336089495,
+      "ready_ms": 675.85
+    },
+    {
+      "recording": 2,
+      "format": "MP3",
+      "start_ms": 6000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.8941941988730852,
+      "ready_ms": 659.48
+    },
+    {
+      "recording": 2,
+      "format": "WAV",
+      "start_ms": 7500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.9796418585109494,
+      "ready_ms": 728.53
+    },
+    {
+      "recording": 2,
+      "format": "MP3",
+      "start_ms": 7500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.9064547021992322,
+      "ready_ms": 672.41
+    },
+    {
+      "recording": 2,
+      "format": "WAV",
+      "start_ms": 15000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.9999999999999752,
+      "ready_ms": 610.01
+    },
+    {
+      "recording": 2,
+      "format": "MP3",
+      "start_ms": 15000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.8896637147452233,
+      "ready_ms": 697.91
+    },
+    {
+      "recording": 2,
+      "format": "WAV",
+      "start_ms": 16000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 10000,
+      "score": 0.959589058894294,
+      "ready_ms": 667.28
+    },
+    {
+      "recording": 2,
+      "format": "MP3",
+      "start_ms": 16000,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 10000,
+      "score": 0.8973939473662117,
+      "ready_ms": 683.95
+    },
+    {
+      "recording": 2,
+      "format": "WAV",
+      "start_ms": 17500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.9791816109559828,
+      "ready_ms": 676.77
+    },
+    {
+      "recording": 2,
+      "format": "MP3",
+      "start_ms": 17500,
+      "rank": 1,
+      "whole_rank": 1,
+      "matched_start_ms": 15000,
+      "score": 0.9095658716897511,
+      "ready_ms": 720.27
+    }
+  ],
+  "browser": {
+    "uploadPlayback": true,
+    "libraryPlayback": true,
+    "pageErrors": 0
+  },
+  "burst_http": [
+    200,
+    503,
+    503,
+    503
+  ],
+  "traffic": {
+    "schema": "sonora-traffic-v1",
+    "end_ms": 1798590909989,
+    "seconds": 38,
+    "requests": 97,
+    "groups": [
+      {
+        "source": "library",
+        "mode": "segment",
+        "statuses": {
+          "200": 4,
+          "404": 1
+        },
+        "busy_503": 0,
+        "successful_rps": 0.105263,
+        "p95_ms": 46.838,
+        "p99_ms": 46.838
+      },
+      {
+        "source": "library",
+        "mode": "whole_track",
+        "statuses": {
+          "200": 2
+        },
+        "busy_503": 0,
+        "successful_rps": 0.052632,
+        "p95_ms": 40.807,
+        "p99_ms": 40.807
+      },
+      {
+        "source": "text",
+        "mode": "segment",
+        "statuses": {
+          "200": 7,
+          "503": 3
+        },
+        "busy_503": 3,
+        "successful_rps": 0.184211,
+        "p95_ms": 748.036,
+        "p99_ms": 748.036
+      },
+      {
+        "source": "text",
+        "mode": "whole_track",
+        "statuses": {
+          "200": 6
+        },
+        "busy_503": 0,
+        "successful_rps": 0.157895,
+        "p95_ms": 621.311,
+        "p99_ms": 621.311
+      },
+      {
+        "source": "upload",
+        "mode": "segment",
+        "statuses": {
+          "200": 25,
+          "404": 24,
+          "409": 1
+        },
+        "busy_503": 0,
+        "successful_rps": 0.657895,
+        "p95_ms": 35.656,
+        "p99_ms": 52.011
+      },
+      {
+        "source": "upload",
+        "mode": "whole_track",
+        "statuses": {
+          "200": 24
+        },
+        "busy_503": 0,
+        "successful_rps": 0.631579,
+        "p95_ms": 75.57,
+        "p99_ms": 124.39
+      }
+    ]
+  },
+  "startup": {
+    "elapsed_s": 34.028939593999894,
+    "event": "start",
+    "successes": 2,
+    "version": "mus078-real-01"
+  },
+  "released": [
+    3308,
+    8091,
+    8081,
+    5174
+  ]
+}
