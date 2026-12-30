@@ -26,6 +26,12 @@ public class DiscoveryClient {
                 .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     }
     public JsonNode search(JsonNode body) {
+        return send(body, null);
+    }
+    public JsonNode encodeAudio(byte[] bytes) {
+        return send(null, bytes);
+    }
+    private JsonNode send(JsonNode body, byte[] audio) {
         try {
             URI base = URI.create(properties.getUrl());
             if (!"http".equals(base.getScheme()) || !Set.of("127.0.0.1", "localhost", "[::1]", "::1").contains(base.getHost())
@@ -33,10 +39,13 @@ public class DiscoveryClient {
                     || !(base.getPath().isEmpty() || base.getPath().equals("/")) || properties.getSecret().length() < 32)
                 throw DiscoveryException.unavailable();
             long started = System.nanoTime();
-            byte[] encoded = json.writeValueAsBytes(body);
-            if (encoded.length > 2 * 1024 * 1024) throw DiscoveryException.unavailable();
-            var builder = HttpRequest.newBuilder(base.resolve("/internal/search")).timeout(Duration.ofSeconds(8))
-                    .header("Content-Type", "application/json").header("Authorization", "Bearer " + properties.getSecret())
+            boolean upload = audio != null;
+            byte[] encoded = upload ? audio : json.writeValueAsBytes(body);
+            if (encoded.length > (upload ? AudioQueryStore.MAX_BYTES : 2 * 1024 * 1024)) throw DiscoveryException.unavailable();
+            var builder = HttpRequest.newBuilder(base.resolve(upload ? "/internal/encode-audio" : "/internal/search"))
+                    .timeout(Duration.ofSeconds(upload ? 45 : 8))
+                    .header("Content-Type", upload ? "application/octet-stream" : "application/json")
+                    .header("Authorization", "Bearer " + properties.getSecret())
                     .POST(HttpRequest.BodyPublishers.ofByteArray(encoded));
             String id = MDC.get("discoveryTrace");
             if (TRACE.isDebugEnabled() && id != null) builder.header("X-Discovery-Trace", id);
@@ -48,7 +57,13 @@ public class DiscoveryClient {
                 JsonNode data = json.readTree(raw);
                 TRACE.debug("discovery_rpc id={} status={} serialize_ns={} roundtrip_ns={}",
                         id, response.statusCode(), sent - started, System.nanoTime() - sent);
-                if (response.statusCode() == 409 && data != null && body.has("reference_track")
+                if (upload && response.statusCode() != 200) {
+                    String kind = data == null ? "" : data.path("error_type").asText();
+                    if (Set.of("unsupported_audio", "invalid_audio", "invalid_duration", "busy").contains(kind))
+                        throw new DiscoveryException(response.statusCode(), kind, "音频处理失败");
+                    throw DiscoveryException.unavailable();
+                }
+                if (!upload && response.statusCode() == 409 && data != null && body.has("reference_track")
                         && "reference_unavailable".equals(data.path("error_type").asText()))
                     throw new DiscoveryException(409, "reference_unavailable", "参考歌曲尚未索引或内容已变化，请稍后再试");
                 if (response.statusCode() == 400 && data != null && "query_tokens_exceeded".equals(data.path("error_type").asText()))

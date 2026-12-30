@@ -12,6 +12,7 @@ import re
 import time
 
 from discovery_cache import TextVectorCache
+from discovery_audio import MAX_QUERY_BYTES, encode_query
 from discovery_index import DiscoveryError, DiscoveryIndex, FixtureEncoder, ClapTextEncoder, require, strict_json
 
 
@@ -50,6 +51,7 @@ class Admission:
 
 
 def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admission_wait_ms=0):
+    audio_encoder = encoder  # Never put private audio or its vector into the text cache.
     require(isinstance(secret, str) and len(secret) >= 32, 'Worker secret must contain at least32 characters', 503)
     require(type(text_cache_size) is int and 0 <= text_cache_size <= 1024, 'Invalid text cache size')
     if text_cache_size:
@@ -90,7 +92,8 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admissi
         def do_POST(self):
             if not hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + secret):
                 return self.reply(401, {'error_type': 'unauthorized', 'message': 'Worker authentication required'})
-            if self.path != '/internal/search':
+            audio = self.path == '/internal/encode-audio'
+            if not audio and self.path != '/internal/search':
                 return self.reply(404, {'error_type': 'not_found', 'message': 'Unknown worker route'})
             request_id = self.headers.get('X-Discovery-Trace', '')
             if TRACE_ID.fullmatch(request_id):
@@ -102,15 +105,23 @@ def make_server(index, encoder, secret, port=8091, *, text_cache_size=0, admissi
             if not admitted:
                 return self.reply(503, {'error_type': 'busy', 'message': 'Encoder is busy'})
             try:
-                require(self.headers.get_content_type() == 'application/json', 'JSON required')
+                content_type = 'application/octet-stream' if audio else 'application/json'
+                require(self.headers.get_content_type() == content_type, 'Unexpected content type')
                 require(self.headers.get('Transfer-Encoding') is None, 'Content-Length required')
                 try:
                     length = int(self.headers.get('Content-Length', '0'))
                 except ValueError:
                     raise DiscoveryError(400, 'invalid_input', 'Content-Length required') from None
-                require(0 < length <= 2 * 1024 * 1024, 'Request exceeds worker limit', 413, 'request_too_large')
+                limit = MAX_QUERY_BYTES if audio else 2 * 1024 * 1024
+                require(0 < length <= limit, 'Request exceeds worker limit', 413, 'request_too_large')
                 raw = self.rfile.read(length)
                 require(len(raw) == length, 'Incomplete request')
+                if audio:
+                    require(index.meta['engine_kind'] == 'clap_identity',
+                            'Real CLAP required', 503, 'worker_unavailable')
+                    return self.reply(200, dict(index_version=index.meta['index_version'],
+                                                model_version=index.meta['model_version'],
+                                                vector=encode_query(raw, audio_encoder)))
                 body = strict_json(raw)
                 result = index.search(body, encoder, trace=self.trace)
                 if self.trace is not None and self.trace['allowed']:

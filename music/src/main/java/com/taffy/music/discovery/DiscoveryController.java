@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.MDC;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
 
@@ -25,6 +26,21 @@ public class DiscoveryController {
         if (request.getAttribute("discoveryRequestId") == null)
             request.setAttribute("discoveryRequestId", UUID.randomUUID().toString());
         return request.getAttribute("discoveryRequestId").toString();
+    }
+    @PostMapping("/query-audio")
+    public ResponseEntity<?> submitAudio(HttpServletRequest request) throws java.io.IOException {
+        if (!(request instanceof MultipartHttpServletRequest multipart))
+            throw new DiscoveryException(415, "unsupported_audio", "需要上传 MP3 或 WAV 文件");
+        var files = multipart.getMultiFileMap();
+        if (files.size() != 1 || !files.containsKey("file") || files.get("file").size() != 1
+                || !request.getParameterMap().isEmpty()) throw DiscoveryException.invalid();
+        return ResponseEntity.accepted().header("Cache-Control", "private, no-store").header("Vary", "Authorization")
+                .body(Result.success(service.submitAudio(files.getFirst("file"))));
+    }
+    @GetMapping("/query-audio/{id}")
+    public ResponseEntity<?> audioStatus(@PathVariable String id) {
+        return ResponseEntity.ok().header("Cache-Control", "private, no-store").header("Vary", "Authorization")
+                .body(Result.success(service.audioStatus(id)));
     }
     @PostMapping("/search")
     public ResponseEntity<?> search(HttpServletRequest request) throws java.io.IOException {

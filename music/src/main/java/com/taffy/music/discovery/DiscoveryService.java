@@ -11,6 +11,7 @@ import com.taffy.music.domain.*;
 import com.taffy.music.mapper.DiscoveryTagMapper;
 import com.taffy.music.service.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.*;
@@ -26,12 +27,15 @@ public class DiscoveryService {
     private final DiscoveryClient worker;
     private final DiscoveryProperties config;
     private final ObjectMapper json;
+    private final AudioQueryStore audio;
     private record Visible(MusicResources music, FileUpload upload) {}
     private record Reference(String id, Long uploadId, Path path, long bytes, String md5, String sha) {}
     public record Preview(Path path, String title) {}
 
     public DiscoveryService(MusicResourceService music, FileUploadService uploads, MediaAccessService access,
-                            DiscoveryTagMapper tags, DiscoveryClient worker, DiscoveryProperties config, ObjectMapper json) {
+                            DiscoveryTagMapper tags, DiscoveryClient worker, DiscoveryProperties config,
+                            ObjectMapper json, AudioQueryStore audio) {
+        this.audio = audio;
         this.music = music; this.uploads = uploads; this.access = access; this.tags = tags;
         this.worker = worker; this.config = config; this.json = json;
     }
@@ -98,7 +102,7 @@ public class DiscoveryService {
     }
     private Visible visibleTrack(long id) {
         // A reference and a preview are authorized independently of result filters.
-        var unfiltered = new DiscoveryQuery(null, id, "segment", 1, null, List.of(), true);
+        var unfiltered = new DiscoveryQuery(null, id, null, "segment", 1, null, List.of(), true);
         Visible row = visible(unfiltered, id).get(Long.toString(id));
         if (row == null) throw MediaAccessService.unavailable();
         return row;
@@ -110,13 +114,27 @@ public class DiscoveryService {
         return new Reference(Long.toString(id), row.upload().getId(), path, bytes,
                 row.upload().getFileMd5(), fileDigest(path, bytes));
     }
+    public Map<String, String> submitAudio(MultipartFile file) throws java.io.IOException {
+        long owner = access.requireViewer().getUserid();
+        enabled();
+        return audio.submit(owner, file);
+    }
+    public Map<String, String> audioStatus(String id) {
+        long owner = access.requireViewer().getUserid();
+        enabled();
+        return audio.status(owner, id);
+    }
     public Map<String, Object> search(DiscoveryQuery query) {
-        long started = System.nanoTime(); access.requireViewer(); enabled();
+        long started = System.nanoTime();
+        long viewer = access.requireViewer().getUserid();
+        enabled();
+        JsonNode vector = query.queryAudioId() == null ? null : audio.vector(viewer, query.queryAudioId());
         Reference source = query.referenceTrackId() == null ? null : reference(query.referenceTrackId());
         Map<String, Visible> before = visible(query);
         long selected = System.nanoTime();
         ObjectNode request = json.createObjectNode();
-        if (source == null) request.put("query_text", query.text());
+        if (vector != null) request.set("reference_vector", vector);
+        else if (source == null) request.put("query_text", query.text());
         else request.putObject("reference_track").put("track_id", source.id()).put("content_bytes", source.bytes())
                 .put("content_md5", source.md5()).put("content_sha256", source.sha());
         request.put("retrieval_mode", query.mode()); request.put("top_k", query.topK());
@@ -138,7 +156,9 @@ public class DiscoveryService {
         JsonNode candidates = response.get("results");
         if (candidates == null || !candidates.isArray() || candidates.size() > query.topK()) throw DiscoveryException.unavailable();
         long recheck = System.nanoTime();
-        access.requireViewer(); Map<String, Visible> current = visible(query);
+        long currentViewer = access.requireViewer().getUserid();
+        if (vector != null) audio.vector(currentViewer, query.queryAudioId());
+        Map<String, Visible> current = visible(query);
         if (source != null && !source.equals(reference(query.referenceTrackId())))
             throw new DiscoveryException(409, "stale_content", "参考歌曲已变化，请重新检索");
         long checked = System.nanoTime();

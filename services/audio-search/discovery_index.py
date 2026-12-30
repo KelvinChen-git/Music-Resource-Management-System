@@ -230,13 +230,21 @@ class DiscoveryIndex:
         self.segments, self.whole = segments, whole
 
     def search(self, body, encoder, *, trace=None):
-        audio = isinstance(body, dict) and 'reference_track' in body
-        fields(body, ('reference_track' if audio else 'query_text', 'allowed_tracks',
+        require(isinstance(body, dict))
+        kinds = body.keys() & {'query_text', 'reference_track', 'reference_vector'}
+        require(len(kinds) == 1, 'Exactly one query required')
+        kind = kinds.pop()
+        fields(body, (kind, 'allowed_tracks',
                       'retrieval_mode', 'top_k', 'index_version', 'model_version'))
         require(body['index_version'] == self.meta['index_version']
                 and body['model_version'] == self.meta['model_version'], 'Index/model version unavailable', 503, 'version_mismatch')
         require(body['retrieval_mode'] in ('segment', 'whole_track'), 'Unsupported retrieval mode')
-        if audio:
+        if kind == 'reference_vector':
+            raw = body[kind]
+            require(isinstance(raw, list) and len(raw) == 512 and all(type(v) in (int, float)
+                    and -1.00001 <= v <= 1.00001 for v in raw), 'Invalid query vector')
+            vector = matrix(np.asarray([raw], dtype=np.float64), (1, 512))[0]
+        elif kind == 'reference_track':
             ref = body['reference_track']
             fields(ref, ('track_id', 'content_md5', 'content_bytes', 'content_sha256'))
             ref_id = track_id(ref['track_id'])
@@ -246,6 +254,7 @@ class DiscoveryIndex:
             source = self.tracks.get(ref_id)
             require(source is not None and all(source[k] == v for k, v in ref.items()),
                     'Reference is not indexed or has changed', 409, 'reference_unavailable')
+            vector = self.whole[self.positions[ref_id]]
         else:
             text = body['query_text']
             require(isinstance(text, str) and 0 < len(text.strip()) <= 1000, 'Nonempty query of at most1000 characters required')
@@ -259,7 +268,7 @@ class DiscoveryIndex:
             require(tid not in seen and type(row['content_bytes']) is int and 0 < row['content_bytes'] <= MAX_BYTES)
             seen.add(tid)
             indexed = self.tracks.get(tid)
-            if audio and indexed and indexed['content_sha256'] == source['content_sha256']:
+            if kind == 'reference_track' and indexed and indexed['content_sha256'] == source['content_sha256']:
                 continue
             if indexed and all(indexed[k] == row[k] for k in ('content_md5', 'content_bytes')):
                 allowed.append(tid)
@@ -271,9 +280,7 @@ class DiscoveryIndex:
         if not allowed:
             result['timings_ms'] = {'query_encoding': 0., 'retrieval': 0.}
             return result
-        if audio:
-            # The validated, normalized whole-track vector is independent of candidate filters.
-            vector = self.whole[self.positions[ref_id]]
+        if kind != 'query_text':
             result['results'], _ = self._rank(allowed, vector, body['retrieval_mode'], top, trace, False)
             result['timings_ms'] = {'query_encoding': 0., 'retrieval': (time.perf_counter() - opening) * 1000}
             return result

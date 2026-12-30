@@ -32,6 +32,7 @@ class DiscoveryHttpTest {
     final DiscoveryTagMapper tags = mock(DiscoveryTagMapper.class);
     final DiscoveryClient worker = mock(DiscoveryClient.class);
     DiscoveryProperties config;
+    AudioQueryStore audioStore;
     DiscoveryService service;
     MockMvc mvc;
     MusicResources record;
@@ -58,7 +59,8 @@ class DiscoveryHttpTest {
         config.setIndexVersion("test-index-v1"); config.setModelVersion("test-model-v1");
         UploadProperties paths = new UploadProperties(); paths.setPath(root.toString());
         var access = new MediaAccessService(music, uploads, users, paths);
-        service = new DiscoveryService(music, uploads, access, tags, worker, config, json);
+        audioStore = new AudioQueryStore(worker, config);
+        service = new DiscoveryService(music, uploads, access, tags, worker, config, json, audioStore);
         when(worker.search(any())).thenAnswer(call -> {
             ObjectNode response = response();
             if (call.getArgument(0, JsonNode.class).path("allowed_tracks").isEmpty()) response.putArray("results");
@@ -69,7 +71,7 @@ class DiscoveryHttpTest {
         var interceptor = new JwtAuthenticationInterceptor(); ReflectionTestUtils.setField(interceptor, "jwtUtil", jwt);
         mvc = MockMvcBuilders.standaloneSetup(new DiscoveryController(service, json)).addInterceptors(interceptor).build();
     }
-    @AfterEach void cleanup() { UserContext.clear(); }
+    @AfterEach void cleanup() { audioStore.close(); UserContext.clear(); }
     private Users user(long id, String role) {
         Users user = new Users(); user.setUserid(id); user.setRole(role); user.setIsLocked(false); return user;
     }

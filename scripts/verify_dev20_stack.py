@@ -139,8 +139,11 @@ def verify_references(client, users, tracks, index):
     return orders
 
 
-def run_drill(output, browser, *, reference=False):
+def run_drill(output, browser, *, reference=False, upload=False):
     base = ROOT / '.local/a/mus076' if reference else BASE
+    if upload:
+        reference = True
+        base = ROOT / '.local/a/mus077'
     require(private_path(output, 'a').parent == base and output.name.startswith('run-'))
     require(os.environ.get('HF_HUB_OFFLINE') == os.environ.get('TRANSFORMERS_OFFLINE') == '1'
             and os.environ.get('HF_HUB_CACHE') == str(ASSETS / 'cache'), 'Use the private offline cache')
@@ -166,13 +169,18 @@ def run_drill(output, browser, *, reference=False):
             orders = verify(client, users, tracks, index)
             print('search, range and withdrawal passed', flush=True)
             references = verify_references(client, users, tracks, index) if reference else None
+            sample = None
+            if upload:
+                from dev20_audio_checks import verify_uploads
+                checks, sample = verify_uploads(client, users, tracks, query)
+                print('private MP3 and WAV queries passed', flush=True)
             web = port()
             args = ['node', 'node_modules/vite/bin/vite.js', 'preview', '--outDir', base / 'dist',
                     '--host', HOST, '--port', str(web), '--strictPort']
             with server(run, 'preview', args, web, cwd=ROOT / 'web',
                         VITE_PROXY_TARGET=f'http://{HOST}:{client.number}', VITE_DEV_PORT=str(web)):
                 config = dict(port=web, browser=str(browser), orders=orders, text=QUERY['text'],
-                              version=VERSION, model=MODEL_VERSION, references=references,
+                              version=VERSION, model=MODEL_VERSION, references=references, sample=sample,
                               reader=users['reader']['login'], owner=users['owner']['login'],
                               admin=users['admin']['token'])
                 with (run / 'browser.log').open('x') as log:
@@ -183,6 +191,8 @@ def run_drill(output, browser, *, reference=False):
                 require(browser_report['passed'] is True)
     report = dict(scope='isolated_dev20', tracks=len(tracks), windows=len(index.meta['segments']),
                   modes=list(orders), range_checks=len(tracks), withdrawal=True, browser=browser_report)
+    if upload:
+        report.update(uploads=checks)
     if references:
         report.update(reference_rankings=len(references) * 2, reference_positions=len(references) * 2 * (len(tracks)-1))
     write_json(run / 'result.json', report)
@@ -192,9 +202,10 @@ def run_drill(output, browser, *, reference=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--upload', action='store_true')
     parser.add_argument('--reference', action='store_true')
     parser.add_argument('--browser', type=Path,
                         default=Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
     args = parser.parse_args()
     os.umask(0o077)
-    print(json.dumps(run_drill(args.output, args.browser, reference=args.reference)))
+    print(json.dumps(run_drill(args.output, args.browser, reference=args.reference, upload=args.upload)))

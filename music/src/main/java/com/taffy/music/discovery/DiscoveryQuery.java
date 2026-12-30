@@ -3,7 +3,7 @@ package com.taffy.music.discovery;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
 
-public record DiscoveryQuery(String text, Long referenceTrackId, String mode, int topK,
+public record DiscoveryQuery(String text, Long referenceTrackId, String queryAudioId, String mode, int topK,
                              Long categoryId, List<Long> tagIds, boolean allTags) {
     public static void fields(JsonNode node, Set<String> required, Set<String> optional) {
         if (node == null || !node.isObject()) throw DiscoveryException.invalid();
@@ -26,6 +26,7 @@ public record DiscoveryQuery(String text, Long referenceTrackId, String mode, in
         JsonNode query = body.get("query");
         String text = null;
         Long reference = null;
+        String audioId = null;
         switch (string(query.get("kind"))) {
             case "text" -> {
                 fields(query, Set.of("kind", "text"), Set.of());
@@ -33,8 +34,15 @@ public record DiscoveryQuery(String text, Long referenceTrackId, String mode, in
                 if (text.isEmpty() || text.codePointCount(0, text.length()) > 1000) throw DiscoveryException.invalid();
             }
             case "audio" -> {
-                fields(query, Set.of("kind", "reference_track_id"), Set.of());
-                reference = id(string(query.get("reference_track_id")));
+                if (query.has("query_audio_id")) {
+                    fields(query, Set.of("kind", "query_audio_id"), Set.of());
+                    audioId = string(query.get("query_audio_id"));
+                    if (!audioId.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"))
+                        throw DiscoveryException.invalid();
+                } else {
+                    fields(query, Set.of("kind", "reference_track_id"), Set.of());
+                    reference = id(string(query.get("reference_track_id")));
+                }
             }
             default -> throw DiscoveryException.invalid();
         }
@@ -63,6 +71,6 @@ public record DiscoveryQuery(String text, Long referenceTrackId, String mode, in
                 all = match.equals("all");
             }
         }
-        return new DiscoveryQuery(text, reference, mode, top, category, List.copyOf(tags), all);
+        return new DiscoveryQuery(text, reference, audioId, mode, top, category, List.copyOf(tags), all);
     }
 }

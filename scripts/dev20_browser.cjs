@@ -114,6 +114,29 @@ async function main() {
   await search('segment')
   await play()
   checks.push('restored playback')
+  if (cfg.sample) {
+    stage = 'upload audio'
+    const picker = page.waitForEvent('filechooser')
+    await panel.getByRole('button',{name:'上传音频找相似'}).click()
+    const searched = page.waitForResponse(r => r.url() === origin + '/api/discovery/search', {timeout:60000})
+    await (await picker).setFiles({name:'private-example.wav', mimeType:'audio/wav',
+                                   buffer:Buffer.from(cfg.sample.bytes, 'base64')})
+    const response = await searched
+    const source = response.request().postDataJSON().query
+    assert.deepEqual(Object.keys(source).sort(),['kind','query_audio_id'])
+    assert.equal(source.kind,'audio')
+    const {data} = await response.json()
+    assert.equal(data.results[0].track_id, cfg.sample.track)
+    assert.equal(await panel.locator('.reference-title').innerText(),'private-example.wav')
+    const preview = page.waitForResponse(r => r.url() === origin + data.results[0].preview_url)
+    await panel.locator('.discovery-clips button').first().click()
+    assert.equal((await preview).status(),200)
+    await page.waitForFunction(()=>!document.querySelector('.discovery-panel audio').paused)
+    assert.equal(await page.locator('.player .now-title').innerText(),data.results[0].title)
+    checks.push('uploaded audio query and playback')
+    await panel.getByText('返回文字搜索',{exact:true}).click()
+    await search('segment')
+  }
   if (cfg.references) {
     async function similar(button, mode, id) {
       const wait = page.waitForResponse(r => r.url() === origin + '/api/discovery/search')
