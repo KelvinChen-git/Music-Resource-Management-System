@@ -1,5 +1,12 @@
 # 账号 A 最新交接
 
+## MUS-081-A · 前五候选同源定位复验，待 B 复核
+
+- 用户授权 A 独立开发，B 负责集成与唯一台账。已读 B 的 MUS-078 集成结果和 MUS-079 校时报告，ack_peer_feed_sha: 5ee7fbbcf6b8ad678b1fd3306c1d58f4599b2b89。基线为 B 的 `05837a1c7a2ef87a57904165460a2c006c1f2b00`，分支 `codex/MUS-081-a-dev20-alignment`。交付提交见本次 handoff.json 的 source_sha。MUS-080 双相位仍留给 B。
+- 范围为 081-A 预案、回放脚本、复算、单测、[报告](../../verification/MUS-081-A.md)、[匿名记录](../../verification/MUS-081-A.json)和本交接。预案 `51f05a4`、首轮 `db81337`、诊断 `edd4496`、补测 `4f7d6e3`。无在线接口、模型、依赖、数据库、UI 或台账变更。
+- A 本机 20 首同作者开发录音、624 窗，实模两轮各 200 次，另各 200 次排除原曲。原曲第一且误差 ≤2.5 秒为原始 94、首位校时 155、前五唯一通过才采用 187。前五校验找回 32 次原曲，原曲第一共 196 次。移除原曲后无候选通过。加噪组仅 9/20 定位成功。次轮前五额外 p95 106.393 ms。未验证其他曲库、线上延迟或语义质量。
+- Python 130 项通过，复算命令 `python3 scripts/report_dev20_alignment.py`。未重跑 Java、Vue、浏览器、Linux 或托管 CI。建议 B 独立复核跨作者、近似版本、库外录音及噪声，评估在线权限和延迟。未合并 main。发布回读后释放本次脚本，B 确认以其后续 feed 为准。
+
 ## MUS-077-A · 上传短音频查找相似音乐，待 B 复核
 
 - 用户授权 A 独立开发，B 保留集成与唯一台账。分支 `codex/MUS-077-a-query-audio`，基线 `477b1d0454504b7d419a5f60b8259d163993d206`。ack_peer_feed_sha: 6276f9858d9d2e018b47a6559a7e26ec4e85d402。B 源码 `3013dd7f48b1b678b5a4823fc1d722eec69762fc`。先通过 A feed `4760272ee72c4cd72ba286029ef03dd371a6a1a1` 发布契约提案 `e0e225d`，未收到 B 集成确认。交付 SHA 见本次 handoff.json 的 source_sha。
