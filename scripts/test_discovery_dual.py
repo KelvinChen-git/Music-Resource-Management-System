@@ -39,3 +39,32 @@ class DualTests(unittest.TestCase):
     def test_unrelated_and_silent(self):
         for ref in (self.pcm[::-1], np.zeros(SAMPLE_RATE)):
             self.assertIsNone(self.estimate(ref).start_ms)
+
+
+class DualMetricsTests(unittest.TestCase):
+    def test_abstentions_wrong_tracks_and_zero_offset(self):
+        from report_discovery_dual import metrics
+
+        def observation(top, start, window, pos, wave):
+            return dict(top1=top, start=start, clap=window,
+                        positive=dict(dual=dict(pos=pos, ms=2), wave=dict(pos=wave, ms=3)),
+                        negative=dict(dual=dict(pos=None, ms=5), wave=dict(pos=wave, ms=3)))
+
+        rows = [observation(True, 0, 15000, None, 0),
+                observation(True, 5000, 5000, None, None),
+                observation(False, 2000, 2000, None, 2000)]
+        before = metrics(rows, 'dual')
+        self.assertEqual((before['joint'], before['n'], before['p95_ms']), (1, 3, 2))
+        after = metrics(rows, 'combined')
+        self.assertEqual((after['joint'], after['n'], after['p95_ms']), (2, 3, 5))
+        self.assertEqual((after['wrong'], after['false']), (1, 2))
+
+    def test_new_interval_group_is_disjoint(self):
+        from report_discovery_dual import plan
+
+        cfg = plan()
+        prior = cfg['regression'] + cfg['unseen']
+        for start in cfg['nonoverlap_ms']:
+            self.assertTrue(all(abs(start - old) >= cfg['duration_ms'] for old in prior))
+            prior.append(start)
+        self.assertEqual({x % 10 for x in cfg['phase_sweep_ms']}, set(range(10)))
