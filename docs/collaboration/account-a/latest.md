@@ -1,5 +1,12 @@
 # 账号 A 最新交接
 
+## MUS-082-A · 抗噪片段复核与不同作者组对照，待 B 复核
+
+- 用户授权 A 独立开发，B 保留集成与唯一台账。ack_peer_feed_sha: 5ee7fbbcf6b8ad678b1fd3306c1d58f4599b2b89。B 仍在 MUS-079 的公开交接点，MUS-080 双相位留给 B，未见 B 对 081 的回执。本分支 `codex/MUS-082-a-noise-check` 从 A 的 `8deeddf6ad785376aee5737e9c71fe449d07c87d` 开出，含 081。交付提交见 handoff.json 的 source_sha。
+- 预案 `dcfb873`、实验 `bdb63a4`、统计和单测 `6c0a170`。范围为新离线脚本、测试、[报告](../../verification/MUS-082-A.md)、[匿名结果](../../verification/MUS-082-A.json)和本交接。只有 081 前五频谱均未通过时才尝试内存波形。无在线 API、UI、数据库、依赖、模型、台账或 main 变更。
+- 原 20 首加 MTG 训练分区的 20 个作者组，40 首 1540 窗。另 10 组只作库外查询。实模加噪定位从 32/120 增至 89/120，含未加噪共 69→127/160。移除原曲 160 次与独立库外 40 次均无同源误认。额外 p95 184.222→241.699 ms，新增参考波形 62,372,856 字节。全部固定 17.373 秒起点，实际环境噪声、任意相位和语义检索均未验证。
+- Python 指定已有 FFmpeg 后 140 项通过，零跳过。运行 `python3 scripts/report_dev_noise.py` 即可复算。未重跑 Java、Vue、浏览器、Linux 或托管 CI。建议 B 复核不同起点和近似录音，关注 20 次原曲未进前五，以及波形的内存、权限和延迟成本。发布回读后释放本次脚本。等待 B feed 确认。
+
 ## MUS-081-A · 前五候选同源定位复验，待 B 复核
 
 - 用户授权 A 独立开发，B 负责集成与唯一台账。已读 B 的 MUS-078 集成结果和 MUS-079 校时报告，ack_peer_feed_sha: 5ee7fbbcf6b8ad678b1fd3306c1d58f4599b2b89。基线为 B 的 `05837a1c7a2ef87a57904165460a2c006c1f2b00`，分支 `codex/MUS-081-a-dev20-alignment`。交付提交见本次 handoff.json 的 source_sha。MUS-080 双相位仍留给 B。
