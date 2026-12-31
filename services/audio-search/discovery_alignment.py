@@ -22,6 +22,10 @@ def signature(samples):
     require(samples.ndim == 1 and len(samples) >= SAMPLE_RATE
             and np.issubdtype(samples.dtype, np.floating) and np.isfinite(samples).all(),
             'Expected finite mono audio of at least one second')
+    return _signature(samples)
+
+
+def _signature(samples):
     frames = np.lib.stride_tricks.sliding_window_view(samples, FRAME)[::HOP]
     levels = np.empty((len(frames), BANDS), dtype=np.float32)
     for i in range(0, len(frames), 256):
@@ -44,20 +48,59 @@ class Estimate:
 
 def locate(reference, query):
     """Scan only complete overlaps. Abstain on low evidence or competing offsets."""
+    return _peak(_scores(reference, query), HOP_MS)
+
+
+def _scores(reference, query):
     for x in (reference, query):
         require(x.ndim == 2 and x.shape[1] == BANDS and x.dtype == np.int8 and len(x) > 0,
                 'Expected nonempty spectral signature')
     if len(reference) < len(query):
-        return Estimate(None, 0., 0.)
+        return np.empty(0, dtype=np.float32)
     # Use float accumulators: an int8 dot product wraps around.
     scores = np.zeros(len(reference) - len(query) + 1, dtype=np.float32)
     for a, b in zip(reference.T, query.T):
         scores += np.correlate(a.astype(np.float32), b.astype(np.float32), mode='valid')
     scores /= len(query) * 127.**2
+    return scores
+
+
+def _peak(scores, step_ms):
+    if not len(scores):
+        return Estimate(None, 0., 0.)
     best = int(scores.argmax())
     peak = float(scores[best])
-    radius = EXCLUSION_MS // HOP_MS
+    radius = EXCLUSION_MS // step_ms
     scores[max(0, best-radius):best+radius+1] = 0
     margin = peak - float(scores.max())
     accepted = peak >= MIN_SCORE and margin >= MIN_MARGIN
-    return Estimate(best * HOP_MS if accepted else None, peak, margin)
+    return Estimate(best * step_ms if accepted else None, peak, margin)
+
+
+@dataclass(frozen=True)
+class DualQuery:
+    samples: int
+    primary: np.ndarray
+    shifted: np.ndarray
+
+
+def dual_query(pcm):
+    """Share this pair across allowed candidates; no extra reference storage."""
+    return DualQuery(len(pcm), signature(pcm), _signature(pcm[HOP//2:]))
+
+
+def locate_dual(reference, reference_samples, query):
+    """Joint confidence gate across the 0 and 5 ms phases, with exact EOF bounds."""
+    require(type(reference_samples) is int and reference_samples >= SAMPLE_RATE
+            and len(reference) == (reference_samples - FRAME) // HOP - 3,
+            'Reference length does not match signature')
+    last = (reference_samples - query.samples) // (HOP // 2)
+    if last < 0:
+        return Estimate(None, 0., 0.)
+    scores = np.empty(last + 1, dtype=np.float32)
+    scores[::2] = _scores(reference, query.primary)[:last//2 + 1]
+    # Query begins 5 ms later: correlation bin k means original start 10*k - 5 ms.
+    # Skip the negative offset and never round a partial overlap past EOF.
+    if last:
+        scores[1::2] = _scores(reference, query.shifted)[1:1 + (last+1)//2]
+    return _peak(scores, HOP_MS // 2)

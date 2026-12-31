@@ -1,0 +1,37 @@
+{
+  "base": "90e679c20a515bd7c107ca8ebd273e999b754dcb",
+  "protocol": "mus080-dual-v1",
+  "inherit": "MUS-079-plan.json",
+  "nonoverlap_ms": [
+    94135,
+    117005,
+    142003
+  ],
+  "phase_sweep_ms": [
+    39200,
+    51111,
+    62222,
+    74333,
+    85444,
+    96555,
+    107666,
+    118777,
+    129888,
+    140999
+  ],
+  "noisy_mp3_ms": [
+    94135,
+    117005,
+    142003
+  ],
+  "snr_db": [
+    20,
+    10,
+    0
+  ],
+  "seed": "80000 + 1000 * recording + start_ms",
+  "shift_query_ms": 5,
+  "decision": "joint peaks across both phases; same thresholds; retain CLAP top1 and fall back to its window",
+  "negative": "remove source, rerank; waveform diagnostic on noisy dual abstentions only",
+  "timing": "alternate single/dual first; include decode, signature, scan; nearest-rank p95"
+}
