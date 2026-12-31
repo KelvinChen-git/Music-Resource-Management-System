@@ -1,0 +1,26 @@
+{
+  "base": "1bc2e519bdbc98333108e830eeb8bc60b6835c56",
+  "schema": "mus083-plan-v1",
+  "inherit": "MUS-080-plan.json",
+  "new_ms": [
+    1214,
+    23555,
+    42706,
+    59992,
+    77815,
+    90809,
+    113681,
+    126504,
+    138765,
+    143015
+  ],
+  "formats": [
+    "WAV",
+    "MP3"
+  ],
+  "repeats": 2,
+  "primary": "same CLAP first result, full dual vs bounded shifted correlation; no wave",
+  "negative": "rerank without source; compare both; include all misses",
+  "timing": "alternate AB/BA per repeat; extra decode+signature+scan; p50/p95 nearest rank over calls",
+  "criteria": "identical accept/abstain and start on all pairs; reject cross-phase duplicates; measure latency, allocations and scan rates"
+}

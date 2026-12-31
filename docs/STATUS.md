@@ -1,6 +1,6 @@
 # 项目状态与交接
 
-最后更新：2026-12-30（America/Los_Angeles）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 按本次交接在独立分支提供增量，不写台账；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
+最后更新：2026-12-31（America/Los_Angeles）。**当前开发与集成负责人：B（MUS-067-B/revision1，认领已发布并回读）。A 按本次交接在独立分支提供增量，不写台账；B 负责后续开发、验证、阶段发布与本唯一台账，直至用户明确再次移交。** 现行版本由 collab/account-b 的 handoff.source_sha 固定；阶段完成不归还 A，用户保留最终合并决定。
 
 ## 当前 B 检查点与交付
 
@@ -11,7 +11,7 @@
 - **MUS-080 / B / review**：codex/MUS-080-b-dual-phase，直接基线 A 90e679c20a515bd7c107ca8ebd273e999b754dcb，继承 B 05837a1c7a2ef87a57904165460a2c006c1f2b00；ack A 98011ed350232c803605413e8075b4c0438cbba3，前 B feed 5ee7fbbcf6b8ad678b1fd3306c1d58f4599b2b89。占用 discovery_alignment.py、scripts 下双相位评测/复算/测试、README、STATUS、B latest、verification/MUS-080*。复核 A 081/082。保持 079 参数与分组作为回归，先冻结新起点，再比较单相位与双相位（补 5 ms）对齐。检验 48.995 秒失败及其他偏移、重复片段和异曲拒识；同时报告 p95、空间与回退。通过前不修改在线片段 ID、鉴权和试听契约。
 - [080 结果](verification/MUS-080.md) / [数据](verification/MUS-080.json)：算法与预案 5bb9418，Python 146 项通过。真实 2 首 / 74 窗，079 全部 48 条复现；118 条联合命中单相位 100、双相位 104，各 118 次排除无误认。48.995 秒 MP3 命中精确起点；额外 p95 52.390→102.533 ms。加噪子组双相位 7/18，追加单曲波形复核 16/18。双引用回读后释放本轮文件，B 保留台账。
 - **MUS-081-A / MUS-082-A / B reviewed**：在 080 分支接收 A 8deeddf 和 90e679c 的离线工具。B 复算 081 前五 187/200、082 波形组合 127/160，与 A 一致。未在 B 重跑 A 语料；暂不启用在线校正。
-- **MUS-083 / B / planned**：先确认 A 新交接与占用，再做按需第二相位与首次扫描复用对照，复测 080 全部样本、新起点、重复片段和异曲拒识，报告命中、回退、p50/p95 与内存。保留跨相位歧义检查；评估前五漏召回与受控在线接入成本，暂不改公共契约。
+- **MUS-083 / B / in_progress**：codex/MUS-083-b-adaptive-alignment，base 1bc2e519bdbc98333108e830eeb8bc60b6835c56，ack A 98011ed350232c803605413e8075b4c0438cbba3，前 B feed a6131f87888eb7e7bb4c5f4c9ab65d41ed3d2fa1。占用 services/audio-search/discovery_adaptive.py、scripts 下自适应评测/复算/测试、README、STATUS、B latest、verification/MUS-083*。做按需第二相位与首次扫描复用对照，复测 080 全部样本、新起点、重复片段和异曲拒识，报告命中、回退、p50/p95 与内存。保留跨相位歧义检查；评估前五漏召回与受控在线接入成本，暂不改公共契约。
 
 - **MUS-073 / B / review**：codex/MUS-073-linux-ci，base a90447bcec6813a36131ab3819c08c8d81d569f5，前 B feed a04bb464d7697223d89fb87fd70635ed054637e3，ack A 45b366229170f3af00456ba96fbada5946e5f61e。占用 .github/workflows、deploy/linux、scripts 下 CI / discovery 浏览器和探针、README、CONTRACTS、STATUS、B latest、docs/operations/discovery.md 和 verification/MUS-073*。验收：JDK17 / Node22 / Python3.12、合成空库和桌面与窄屏浏览器检查，独立 Linux 静态前端与真实模型栈启动、就绪、重启和回退，公开 CI 不带私有资产。保留接口、库表、依赖锁与 UI。
 - **073 实测：** [实测报告](verification/MUS-073.md) / [JSON](verification/MUS-073.json) / [操作手册](operations/discovery.md)。构建 592e32a，工作流 cb8b6ba，部署 fc14aec，修复 d623921。Java 345、Node 89、Python 74 项通过，合成空库 43 项 API、14 项浏览器检查通过。真实 CLAP 单机启动 31.10 秒、R2 切换 31.82 秒、强停 worker 后恢复 R1 并连过 5 次鉴权查询 32.22 秒，指针重启 30.97 秒。GitHub 托管 CI 运行、systemd 实机托管及云端 CD 尚未验证。下一阶段 MUS-074：结构化指标、监控与部署检查，不创建付费资源。回读后释放实施路径，B 保留唯一台账。
