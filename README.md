@@ -1,6 +1,8 @@
 # SONORA · Music Discovery Platform
 
-**当前状态（2026-12-30 America/Los_Angeles）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 在独立分支提供增量。当前分支 `codex/MUS-080-b-dual-phase`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。[MUS-070 首轮基准](docs/verification/MUS-070.md) 出现 503；[CP2 归因与复现](docs/verification/MUS-070-CP2.md) 记录：同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。合成 70k 窗口只测检索阶段，正式容量与语义质量仍待验证；用户决定最终合并。
+**当前状态（2026-12-31 America/Los_Angeles）：** B 继续负责开发、验证、发布和唯一 [STATUS](docs/STATUS.md)，A 在独立分支提供增量。当前分支 `codex/MUS-083-b-adaptive-alignment`，以 `collab/account-b/handoff.json` 的 source_sha 为准。已用两首真实开发录音在独立 MySQL 完成上传、审核、绑定、CLAP 重建、Java 双模式搜索和 Sonora 片段试听；实测查询中与续播时撤权。见 [MUS-069 启动、测试与失败复现](docs/verification/MUS-069.md) 和[实际证据](docs/verification/MUS-069.json)。[MUS-070 首轮基准](docs/verification/MUS-070.md) 出现 503；[CP2 归因与复现](docs/verification/MUS-070-CP2.md) 记录：同机各模式每档 60 秒，0.5 RPS 合计成功 61/61；1 RPS 成功 92/121，29 次 503 均通过同一 request_id 确认未取得 worker 许可。仍未达 300 ms 目标。合成 70k 窗口只测检索阶段，正式容量与语义质量仍待验证；用户决定最终合并。
+
+[MUS-083 按需定位与可复算实验](docs/verification/MUS-083.md)：B 真实 CLAP 2 首 / 74 窗，080 的 118 条与新增 40 条、另 158 条移除原曲对照，316 次定位或拒绝逐条一致。联合命中均 142/158，误认均 0/158。单曲定位 p50 94.552→44.598 ms，p95 148.054→77.443 ms（−47.7%），不含 CLAP 和网络。仅为单机离线对照，未切换在线检索。
 
 [MUS-080 双相位对照及 081/082 复核](docs/verification/MUS-080.md)：两首开发录音 118 次查询，原曲第一且起点误差 ≤2.5 秒由单相位 100 次增至双相位 104 次，定位额外 p95 从 52.390 增至 102.533 ms。仅离线验证。
 
