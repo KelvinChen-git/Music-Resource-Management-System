@@ -1,9 +1,9 @@
 {
   "schema": "music-handoff-v1",
   "account": "b",
-  "published_at": "2026-12-31T08:05:28.795Z",
-  "source_branch": "codex/MUS-080-b-dual-phase",
-  "source_sha": "1bc2e519bdbc98333108e830eeb8bc60b6835c56",
+  "published_at": "2026-12-31T08:59:49.624Z",
+  "source_branch": "codex/MUS-083-b-adaptive-alignment",
+  "source_sha": "0f5446ea9da9e9d08cd28c38e500c9a25bfd9b16",
   "report_path": "docs/collaboration/account-b/latest.md",
-  "report_sha256": "c80adcf1eddd85827f1e62eb4115553063b21d95fba9d4dcc2679bb3a9476303"
+  "report_sha256": "5c01a31bfbcf897c1d7f564e02c5400d3bd54f8a1d758dc30e862d93d2b32068"
 }
